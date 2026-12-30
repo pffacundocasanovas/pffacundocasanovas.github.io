@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facundo Casanovas · Entrenamiento a distancia</title>
+<base target="_blank">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--nv:#031926;--nv2:#0b2b3d;--cy:#19a9d8;--ink:#e8f1f6;--mu:#9fc3d6;--ln:#1d3a4c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--nv);color:var(--ink);font-family:Montserrat,system-ui,sans-serif}
+.w{max-width:520px;margin:0 auto;padding:34px 20px 40px;text-align:center}
+.logo{width:96px;height:96px}
+h1{font-size:26px;font-weight:900;font-style:italic;margin:14px 0 8px;color:#fff;letter-spacing:.01em}
+.bio{color:var(--mu);font-size:15px;line-height:1.5;margin:0 auto 26px;max-width:380px}
+.bio b{color:#fff}
+h2{font-size:22px;font-weight:800;margin:6px 0 16px;color:#fff}
+.op{display:block;width:100%;text-align:left;font:inherit;font-weight:800;font-size:16px;color:#fff;background:var(--nv2);border:1px solid var(--ln);border-radius:16px;padding:18px 18px;margin:0 0 12px;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:14px}
+.op i{font-style:normal;font-size:22px;width:28px;text-align:center}.op span{flex:1}.op small{display:block;font-weight:600;font-size:12.5px;color:var(--mu);margin-top:3px}
+.op.pri{background:var(--cy);border-color:var(--cy);color:var(--nv)}.op.pri small{color:#0b3a4f}
+.op:active{transform:scale(.99)}
+#det{display:none;text-align:left;background:var(--nv2);border:1px solid var(--ln);border-radius:16px;padding:14px;margin:-4px 0 14px}
+#det.on{display:block}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;cursor:pointer}
+.vid img{width:100%;height:100%;object-fit:cover;opacity:.8}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;color:#fff}
+.vid .pl i{width:62px;height:62px;border-radius:50%;background:var(--cy);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:24px;color:var(--nv)}
+#det p{color:var(--ink);font-size:15px;line-height:1.5;margin:14px 2px}
+.btn{display:block;text-align:center;font-weight:800;font-size:16px;background:var(--cy);color:var(--nv);border-radius:14px;padding:16px;text-decoration:none}
+.chico{display:block;text-align:center;color:var(--mu);font-size:13.5px;font-weight:600;margin-top:12px}
+.pie{margin-top:26px;font-size:13.5px}.pie a{color:var(--mu);font-weight:700;text-decoration:none}
+.yt{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln);border-radius:30px;padding:10px 16px}
+</style>
+</head>
+<body>
+<div class="w">
+  <img class="logo" alt="Logo de Facundo Casanovas" src="data:image/png;base64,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">
+  <h1>Facundo Casanovas</h1>
+  <p class="bio">Preparador físico y entrenador especializado en fuerza.<br><b>Entrenamientos a distancia.</b><br>Para los que realmente quieran mejorar.</p>
+  <h2>¿Qué estás buscando?</h2>
+  <button class="op pri" id="oEnt" target="_self"><i>💪</i><span>Entrenar a distancia conmigo<small>Cómo trabajo y cómo empezar</small></span><i id="fl">▾</i></button>
+  <div id="det">
+    <div class="vid" id="vid" role="button" tabindex="0" aria-label="Ver video: cómo es el servicio (2 minutos)"><img alt="" src="https://i.ytimg.com/vi/YrzdUKLlV1M/hqdefault.jpg" onerror="this.remove()"><div class="pl"><i>▶</i>Cómo es el servicio · 2 min</div></div>
+    <p>Si querés empezar, completá el formulario de ingreso. Te lleva unos <b>5 minutos</b>. Con eso te contacto para coordinar una videollamada y conocernos.</p>
+    <a class="btn" id="aForm" href="https://script.google.com/macros/s/AKfycbwooXKZcC1i7Ej4ossBgZpTXB71E-ApZ7E0F6_6kuFGq8IXeZhOfYLO9kxmBPAM0s_w/exec?sol=1&amp;o=ig" target="_top">Completar formulario de ingreso</a>
+    <a class="chico" id="aHablar" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20me%20interesa%20entrenar%20a%20distancia%20con%20vos.%20Antes%20de%20completar%20el%20formulario%20quer%C3%ADa%20hacerte%20una%20consulta.">Prefiero hablar primero por WhatsApp</a>
+  </div>
+  <a class="op" id="aAse" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20me%20interesa%20una%20asesor%C3%ADa%20profesional."><i>🧠</i><span>Una asesoría profesional<small>Abre WhatsApp con el mensaje listo</small></span></a>
+  <a class="op" id="aOtra" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20tengo%20una%20consulta."><i>💬</i><span>Otra consulta<small>Abre WhatsApp con el mensaje listo</small></span></a>
+  <div class="pie"><a class="yt" id="aYt" href="https://www.youtube.com/channel/UC-_oOlhCxNuWuYttbrqSJjw">▶ Mi canal de YouTube</a></div>
+</div>
+<script>
+var EXEC='https://script.google.com/macros/s/AKfycbwooXKZcC1i7Ej4ossBgZpTXB71E-ApZ7E0F6_6kuFGq8IXeZhOfYLO9kxmBPAM0s_w/exec';
+function reg(b){try{var i=new Image();i.src=EXEC+'?clic='+encodeURIComponent(b)+'&r='+Date.now();}catch(e){}}
+reg('visita');
+document.getElementById('oEnt').addEventListener('click',function(){var d=document.getElementById('det'),on=d.classList.toggle('on');document.getElementById('fl').textContent=on?'▴':'▾';if(on){reg('entrenar');setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'})},60);}});
+[['aForm','formulario'],['aHablar','hablar primero'],['aAse','asesoria'],['aOtra','otra consulta'],['aYt','youtube']].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){reg(x[1])});});
+function verVid(){var v=document.getElementById('vid');if(v.dataset.on)return;v.dataset.on=1;reg('video');var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/YrzdUKLlV1M?autoplay=1&rel=0&playsinline=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;v.innerHTML='';v.appendChild(f);}
+document.getElementById('vid').addEventListener('click',verVid);
+</script>
+</body>
+</html>
