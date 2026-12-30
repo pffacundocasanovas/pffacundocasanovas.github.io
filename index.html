@@ -44,15 +44,9 @@ h2{font-size:22px;font-weight:800;margin:6px 0 16px;color:#fff}
     <div class="vid" id="vid" role="button" tabindex="0" aria-label="Ver video: cómo es el servicio (2 minutos)"><img alt="" src="https://i.ytimg.com/vi/YrzdUKLlV1M/hqdefault.jpg" onerror="this.remove()"><div class="pl"><i>▶</i>Cómo es el servicio · 2 min</div></div>
     <p>Si querés empezar, completá el formulario de ingreso. Te lleva unos <b>5 minutos</b>. Con eso te contacto para coordinar una videollamada y conocernos.</p>
     <a class="btn" id="aForm" href="https://script.google.com/macros/s/AKfycbwooXKZcC1i7Ej4ossBgZpTXB71E-ApZ7E0F6_6kuFGq8IXeZhOfYLO9kxmBPAM0s_w/exec?sol=1&amp;o=ig" target="_top">Completar formulario de ingreso</a>
-    <a class="chico" id="aAgE" href="https://calendar.app.google/7mFvkXXPf59XKXVa9">¿Ya completaste el formulario? Agendá tu videollamada</a>
     <a class="chico" id="aHablar" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20me%20interesa%20entrenar%20a%20distancia%20con%20vos.%20Antes%20de%20completar%20el%20formulario%20quer%C3%ADa%20hacerte%20una%20consulta.">Prefiero hablar primero por WhatsApp</a>
   </div>
-  <button class="op" id="oAse" target="_self"><i>🧠</i><span>Una asesoría profesional<small>Agendá una videollamada o escribime</small></span><i id="fl2">▾</i></button>
-  <div class="det" id="det2">
-    <p>Elegí el día y el horario que te quede cómodo. La videollamada es por Google Meet y te llega el link por mail.</p>
-    <a class="btn" id="aAgA" href="https://calendar.app.google/7mFvkXXPf59XKXVa9">📅 Agendar videollamada</a>
-    <a class="chico" id="aAse" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20me%20interesa%20una%20asesor%C3%ADa%20profesional.">Prefiero escribirte por WhatsApp</a>
-  </div>
+  <a class="op" id="aAse" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20me%20interesa%20una%20asesor%C3%ADa%20profesional."><i>🧠</i><span>Una asesoría profesional<small>Abre WhatsApp con el mensaje listo</small></span></a>
   <a class="op" id="aOtra" href="https://wa.me/34667703556?text=Hola%20Facu%2C%20vengo%20de%20tu%20Instagram%20y%20tengo%20una%20consulta."><i>💬</i><span>Otra consulta<small>Abre WhatsApp con el mensaje listo</small></span></a>
   <div class="pie"><a class="yt" id="aYt" href="https://www.youtube.com/channel/UC-_oOlhCxNuWuYttbrqSJjw">▶ Mi canal de YouTube</a></div>
 </div>
@@ -61,8 +55,7 @@ var EXEC='https://script.google.com/macros/s/AKfycbwooXKZcC1i7Ej4ossBgZpTXB71E-A
 function reg(b){try{var i=new Image();i.src=EXEC+'?clic='+encodeURIComponent(b)+'&r='+Date.now();}catch(e){}}
 reg('visita');
 document.getElementById('oEnt').addEventListener('click',function(){var d=document.getElementById('det'),on=d.classList.toggle('on');document.getElementById('fl').textContent=on?'▴':'▾';if(on){reg('entrenar');setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'})},60);}});
-document.getElementById('oAse').addEventListener('click',function(){var d=document.getElementById('det2'),on=d.classList.toggle('on');document.getElementById('fl2').textContent=on?'▴':'▾';if(on){reg('asesoria');setTimeout(function(){d.scrollIntoView({behavior:'smooth',block:'start'})},60);}});
-[['aAgE','agenda'],['aAgA','agenda asesoria'],['aForm','formulario'],['aHablar','hablar primero'],['aAse','asesoria whatsapp'],['aOtra','otra consulta'],['aYt','youtube']].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){reg(x[1])});});
+[['aForm','formulario'],['aHablar','hablar primero'],['aAse','asesoria'],['aOtra','otra consulta'],['aYt','youtube']].forEach(function(x){document.getElementById(x[0]).addEventListener('click',function(){reg(x[1])});});
 function verVid(){var v=document.getElementById('vid');if(v.dataset.on)return;v.dataset.on=1;reg('video');var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/YrzdUKLlV1M?autoplay=1&rel=0&playsinline=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;v.innerHTML='';v.appendChild(f);}
 document.getElementById('vid').addEventListener('click',verVid);
 </script>
