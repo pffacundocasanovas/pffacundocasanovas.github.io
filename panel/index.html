@@ -120,6 +120,14 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .ra{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.ra small{font-size:12px}.rok{font-size:13px}.rok small{display:block;color:#7A8794}.okt{color:#2A7F75;font-weight:700;font-size:12.5px}
 @media (max-width:1100px){.rr,.rr.hecho{grid-template-columns:1fr}.rr.hecho .rok{grid-column:auto}.ra{justify-content:flex-start}}
 
+.app.split #fr{right:auto;width:430px;border-right:1px solid #DDE4EA}
+#pv{position:absolute;top:0;bottom:0;right:0;left:430px;display:flex;flex-direction:column;background:#fff;z-index:2}
+.app.pvAncho #fr{display:none}.app.pvAncho #pv{left:0}
+.pvh{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid #DDE4EA;background:#F4F7F9;font-size:12.5px;color:#1F2D3D;flex-wrap:wrap}
+.pvh small{color:#7A8794}.pvh button,.pvh a{font:inherit;font-size:12px;font-weight:700;border:1px solid #C9D6DF;background:#fff;color:#1F2D3D;border-radius:8px;padding:4px 9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.pvh button.on{background:#031926;color:#fff;border-color:#031926}
+#fpv{flex:1;width:100%;height:auto;min-height:0;border:0;position:static}
+
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -138,7 +146,7 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 <div id="vApp" hidden>
   <div class="top">
     <button id="bLado" title="Mostrar u ocultar la lista de alumnos">⇤</button><b id="tit">Panel del entrenador</b>
-    <div class="tabs" id="tabs" hidden><button id="tFicha" class="on">📇 Ficha</button><button id="tGrande">📋 Plan en grande</button><button id="tVer">📱 Como lo ve el alumno</button></div>
+    <div class="tabs" id="tabs" hidden><button id="tFicha" class="on">📇 Ficha y plan</button><button id="tGrande">📋 Plan en grande</button><button id="tVer">📱 Como lo ve el alumno</button></div>
     <span class="sp"></span>
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
@@ -146,7 +154,7 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
     <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos</div><div class="lista" id="lista"></div></div>
     <div class="cuerpo">
       <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
-      <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe>
+      <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe><div id="pv" hidden><div class="pvh"><span id="pvSel"></span><span style="flex:1"></span><button id="pvAnc" title="Ocultar o mostrar la ficha">⇤ Ancho</button><a id="pvAbr" target="_blank" rel="noopener">↗ Abrir en Sheets</a></div><iframe id="fpv" title="Plan del alumno (solo para mirar)"></iframe></div>
       <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><div class="vista" id="sem" hidden></div><div class="vista" id="ren" hidden></div><div class="vista" id="pls" hidden></div><div class="vista" id="ejs" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
       <div class="carga" id="carga" hidden>Cargando…</div>
     </div>
@@ -199,11 +207,12 @@ function panelAbrir(nombre,v){
   $('tabs').hidden=esPl;$('cerrar').hidden=false;
   $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');$('tVer').classList.remove('on');$('tGrande').hidden=window.innerWidth<900;
   titulo(esPl?'Plantilla: '+nombre.slice(11):(nombre||'Panel del entrenador'));
+  planVista(nombre,esPl);
   $('carga').hidden=false;
   panelRpc('panelHtml',[modo(),nombre]).then(function(h){var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
   .catch(function(e){$('carga').hidden=true;aviso('No pude abrir: '+e.message)});
 }
-function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
+function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();pvCerrar();$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
 window.panelAbrir=panelAbrir;window.panelCerrar=panelCerrar;
 $('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden,vp=VOLVER;VOLVER='';panelCerrar();if(vp==='pls')abrirPls(false);else if(vp==='ren')abrirRen(false);else if(vol)abrirApp();};
 function cambiarVista(v){if(vista===v&&$('fa').hidden||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
@@ -224,7 +233,7 @@ function verAlumno(){if(!actual)return;if(cambios()){aviso('Guardá o descartá 
         if(b){b.click();ok=1;}else ok=-1;
         bus.value='';
       }}catch(e){ok=0;}
-    if(ok===1){$('fr').hidden=true;$('fa').hidden=false;listo();return;}
+    if(ok===1){$('fr').hidden=true;pvCerrar();$('fa').hidden=false;listo();return;}
     if(ok===-1){listo();aviso(n+' no está en la lista de la app (¿está en pausa o no usa la app?).');$('tVer').classList.remove('on');$('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');return;}
     if(Date.now()-t0>25000){listo();aviso('La app tardó demasiado en cargar. Probá de nuevo.');return;}setTimeout(intento,400);})();});}
 $('tVer').onclick=verAlumno;$('tGrande').onclick=function(){cambiarVista('grande')};
@@ -529,6 +538,24 @@ $('ren').addEventListener('click',function(e){var t=e.target.closest('button,b.r
   if(t.dataset.rcomp!==undefined){var a=REN.comp[+t.dataset.rcomp];t.disabled=true;t.textContent='Compartiendo…';
     panelRpc('compartirPlan',[a.n]).then(function(em){RENRES['c:'+a.n]={ok:1};pintarRen();aviso('✓ Le compartí el plan a '+em+'. Ahora tocá 📲 Mandar WhatsApp.');}).catch(function(x){t.disabled=false;t.textContent='Compartir y avisar';aviso(x.message)});}
 });
+
+// ---- v7: el plan como en Sheets (solo mirar) al lado de la ficha
+var PVD=null,PVN='',PVK=ls('pvK')||'curso';
+function pvCerrar(){$('pv').hidden=true;$('app').classList.remove('split','pvAncho');$('fpv').src='about:blank';PVD=null;PVN='';}
+function planVista(nombre,esPl){
+  if(esPl||vista!=='lateral'||window.innerWidth<1100){pvCerrar();return;}
+  if(PVN===nombre&&PVD){$('app').classList.add('split');$('pv').hidden=false;return;}
+  pvCerrar();PVN=nombre;$('app').classList.add('split');if(ls('pvAncho')==='1')$('app').classList.add('pvAncho');$('pv').hidden=false;$('pvSel').textContent='Cargando el plan…';
+  panelRpc('panelPlanVer',[nombre]).then(function(d){if(PVN!==nombre)return;PVD=d;pvPintar();}).catch(function(e){$('pvSel').textContent='No pude abrir el plan: '+e.message;});
+}
+function pvPintar(){var d=PVD;if(!d||!d.vig){$('pvSel').textContent='No tiene plan vigente.';$('fpv').src='about:blank';$('pvAbr').hidden=true;return;}
+  var k=d.curso&&PVK==='curso'?'curso':'vig',x=d[k];
+  $('pvSel').innerHTML=d.curso?'<button data-pk="curso"'+(k==='curso'?' class="on"':'')+'>▶ El que está haciendo: '+esc(d.curso.n)+'</button><button data-pk="vig"'+(k==='vig'?' class="on"':'')+'>Nuevo (todavía no arrancó): '+esc(d.vig.n)+'</button>':'<b>'+esc(d.vig.n)+'</b> <small>· solo para mirar: para cambiar algo, 📋 Plan en grande</small>';
+  var u='https://docs.google.com/spreadsheets/d/'+x.id;$('pvAbr').href=u+'/edit#gid='+x.gid;$('pvAbr').hidden=false;
+  $('fpv').src=u+'/preview?gid='+x.gid;}
+$('pvSel').addEventListener('click',function(e){var b=e.target.closest('button[data-pk]');if(!b)return;PVK=b.dataset.pk;ls('pvK',PVK);pvPintar();});
+$('pvAnc').onclick=function(){var a=!$('app').classList.contains('pvAncho');$('app').classList.toggle('pvAncho',a);ls('pvAncho',a?'1':'0');$('pvAnc').textContent=a?'⇥ Ficha':'⇤ Ancho';};
+window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr').hidden){if(window.innerWidth<1100)pvCerrar();else if($('pv').hidden)planVista(actual,String(actual).indexOf('PLANTILLA::')===0);}});
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
