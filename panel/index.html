@@ -127,7 +127,7 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 <div id="vApp" hidden>
   <div class="top">
     <button id="bLado" title="Mostrar u ocultar la lista de alumnos">⇤</button><b id="tit">Panel del entrenador</b>
-    <div class="tabs" id="tabs" hidden><button id="tFicha" class="on">📇 Ficha</button><button id="tGrande">📋 Plan en grande</button></div>
+    <div class="tabs" id="tabs" hidden><button id="tFicha" class="on">📇 Ficha</button><button id="tGrande">📋 Plan en grande</button><button id="tVer">📱 Como lo ve el alumno</button></div>
     <span class="sp"></span>
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
@@ -185,8 +185,8 @@ function titulo(t){$('tit').textContent=t;}
 function panelAbrir(nombre,v){
   if(v)vista=v;actual=nombre||'';enMenu=false;pintar();$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();$('app').classList.add('ed');
   var esPl=String(nombre).indexOf('PLANTILLA::')===0;
-  $('tabs').hidden=esPl||window.innerWidth<900;$('cerrar').hidden=false;
-  $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');
+  $('tabs').hidden=esPl;$('cerrar').hidden=false;
+  $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');$('tVer').classList.remove('on');$('tGrande').hidden=window.innerWidth<900;
   titulo(esPl?'Plantilla: '+nombre.slice(11):(nombre||'Panel del entrenador'));
   $('carga').hidden=false;
   panelRpc('panelHtml',[modo(),nombre]).then(function(h){var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
@@ -195,8 +195,20 @@ function panelAbrir(nombre,v){
 function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
 window.panelAbrir=panelAbrir;window.panelCerrar=panelCerrar;
 $('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden,vp=VOLVER;VOLVER='';panelCerrar();if(vp==='pls')abrirPls(false);else if(vol)abrirApp();};
-function cambiarVista(v){if(vista===v||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
-$('tFicha').onclick=function(){cambiarVista('lateral')};$('tGrande').onclick=function(){cambiarVista('grande')};
+function cambiarVista(v){if(vista===v&&$('fa').hidden||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
+$('tFicha').onclick=function(){cambiarVista('lateral')};
+// v6: ver el plan del alumno como lo ve él en la app (semanas, sesiones, lo que cargó, wellness, notas, historial, indicaciones, progreso)
+function cargarAppSilencio(cb){if(APP_OK){cb();return;}try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
+  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){cb()};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;}).catch(function(e){listo();aviso('No pude abrir la app: '+e.message)});}
+function verAlumno(){if(!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}
+  var n=actual;$('tFicha').classList.remove('on');$('tGrande').classList.remove('on');$('tVer').classList.add('on');
+  cargando('Abriendo el plan de '+n+' como lo ve en la app…');
+  cargarAppSilencio(function(){var t0=Date.now();(function intento(){var w=$('fa').contentWindow,ok=0;
+    try{ok=w.eval('(function(N){if(typeof AL==="undefined"||!AL||!AL.length)return 0;var i=AL.findIndex(function(a){return a.n===N});if(i<0)return -1;var b=document.createElement("button");b.dataset.ver=i;b.hidden=true;document.body.appendChild(b);b.click();b.remove();return 1})('+JSON.stringify(n)+')');}catch(e){ok=0;}
+    if(ok===1){$('fr').hidden=true;$('fa').hidden=false;listo();return;}
+    if(ok===-1){listo();aviso(n+' no está en la lista de la app (¿está en pausa o no usa la app?).');$('tVer').classList.remove('on');$('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');return;}
+    if(Date.now()-t0>25000){listo();aviso('La app tardó demasiado en cargar. Probá de nuevo.');return;}setTimeout(intento,400);})();});}
+$('tVer').onclick=verAlumno;$('tGrande').onclick=function(){cambiarVista('grande')};
 function sinTilde(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function pintar(){var q=sinTilde($('q').value),h='';AL.forEach(function(x){var n=Array.isArray(x)?x[0]:x,s=Array.isArray(x)?x[1]:'';if(q&&sinTilde(n+' '+s).indexOf(q)<0)return;h+='<div class="it'+(n===actual?' on':'')+'" data-n="'+esc(n)+'"><b>'+esc(n)+'</b>'+(s&&s!==n?'<span>'+esc(s)+'</span>':'')+'</div>';});$('lista').innerHTML=h||'<p style="color:#9fc3d6;padding:10px">Sin resultados.</p>';}
@@ -276,7 +288,7 @@ var ANCHO='<style>@media (min-width:1000px){.wrap{max-width:1600px!important}'
 function abrirApp(rehacer){
   if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de ir al Inicio.');return;}
   if(actual)panelCerrar();enMenu=true;$('menu').hidden=true;$('ini').hidden=true;ocultarVistas();navOn('fa');$('app').classList.add('ed');$('vacio').hidden=true;$('cerrar').hidden=true;titulo('Inicio');$('fa').hidden=false;
-  if(APP_OK&&!rehacer)return;
+  if(APP_OK&&!rehacer){try{var w=$('fa').contentWindow,v=w.document.getElementById('volver');if(v&&w.document.getElementById('vlista').hidden)v.click();}catch(e){}return;}
   try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
   $('carga').textContent='Cargando tu panel…';$('carga').hidden=false;
   panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;})
