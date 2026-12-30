@@ -109,6 +109,17 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .ti tr.s{cursor:pointer}.ti tr.s .car{display:inline-block;width:14px}
 .fil #iPlegar{font-size:12px;border-style:dashed}
 
+.rc{background:#fff;border:1px solid #DDE4EA;border-radius:14px;padding:8px 14px 6px;margin-bottom:14px}
+.rch{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 0}.rch h3{margin:0;font-size:15px;flex:1}.rch h3 b{background:#031926;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:4px}
+.rr{display:grid;grid-template-columns:minmax(240px,1.4fr) minmax(220px,1fr) 150px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #F0F3F6}
+.rr.hecho{grid-template-columns:minmax(240px,1.4fr) 1fr auto}.rr.hecho .rok{grid-column:2}
+.rn{display:flex;gap:8px;align-items:flex-start}.rn input{margin-top:3px;width:16px;height:16px;accent-color:#19a9d8}.rn small{display:block;color:#516170;font-size:12px;margin-top:2px}
+.rlink{cursor:pointer;color:#0b5d84}.rlink:hover{text-decoration:underline}.rojo{color:#B3261E!important;font-weight:600}.ambar{color:#8A5A00!important}.nota{color:#6B4E16!important}
+.tag{font-size:10.5px;background:#EEF1F4;color:#516170;border-radius:999px;padding:1px 7px;font-weight:700}
+.rs,.rd{font-size:11px;color:#7A8794;font-weight:700}.rs select,.rd input{display:block;width:100%;margin-top:2px;font:inherit;font-size:12.5px;padding:5px;border:1px solid #C9D6DF;border-radius:8px;background:#fff;box-sizing:border-box}
+.ra{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.ra small{font-size:12px}.rok{font-size:13px}.rok small{display:block;color:#7A8794}.okt{color:#2A7F75;font-weight:700;font-size:12.5px}
+@media (max-width:1100px){.rr,.rr.hecho{grid-template-columns:1fr}.rr.hecho .rok{grid-column:auto}.ra{justify-content:flex-start}}
+
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -132,11 +143,11 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
   <div class="app" id="app">
-    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos</div><div class="lista" id="lista"></div></div>
+    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos</div><div class="lista" id="lista"></div></div>
     <div class="cuerpo">
       <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
       <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe>
-      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><div class="vista" id="sem" hidden></div><div class="vista" id="pls" hidden></div><div class="vista" id="ejs" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
+      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><div class="vista" id="sem" hidden></div><div class="vista" id="ren" hidden></div><div class="vista" id="pls" hidden></div><div class="vista" id="ejs" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
       <div class="carga" id="carga" hidden>Cargando…</div>
     </div>
   </div>
@@ -194,7 +205,7 @@ function panelAbrir(nombre,v){
 }
 function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
 window.panelAbrir=panelAbrir;window.panelCerrar=panelCerrar;
-$('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden,vp=VOLVER;VOLVER='';panelCerrar();if(vp==='pls')abrirPls(false);else if(vol)abrirApp();};
+$('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden,vp=VOLVER;VOLVER='';panelCerrar();if(vp==='pls')abrirPls(false);else if(vp==='ren')abrirRen(false);else if(vol)abrirApp();};
 function cambiarVista(v){if(vista===v&&$('fa').hidden||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
 $('tFicha').onclick=function(){cambiarVista('lateral')};
 // v6: ver el plan del alumno como lo ve él en la app (semanas, sesiones, lo que cargó, wellness, notas, historial, indicaciones, progreso)
@@ -252,7 +263,7 @@ function pintarIni(){
   var q=sinTilde(QI),h='<div style="display:flex;align-items:baseline;flex-wrap:wrap;gap:6px"><h2>Hoy</h2><span class="f">'+esc(d.fecha)+'</span><span style="flex:1"></span><button id="iRe" style="font:inherit;font-size:12.5px;font-weight:700;border:1px solid #C9D6DF;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer">↻ Rearmar con lo último</button></div>';
   h+='<div class="chips">'+d.chips.map(function(c){return '<span style="background:'+esc(c.bg)+';color:'+esc(c.fc)+'">'+esc(c.t)+'</span>'}).join('')+'</div>';
   if(d.cobrado){var cv=ls('iniCob')==='1',cp=d.cobrado.split(':');h+='<button class="cob" id="iCob" title="Mostrar u ocultar los montos">'+esc(cp[0])+(cv?': '+esc(cp.slice(1).join(':')):' <span class="smu">· tocá para ver</span>')+' '+(cv?'▾':'▸')+'</button>';}
-  h+='<div class="acc"><button data-f="asignarPlantillaMenu">📋 Asignar plantilla a un alumno</button><button data-f="renovarVarios">🔁 Renovar planes (varios)</button><button data-f="planesEnviarMenu">📤 Planes para enviar</button><button data-f="registrarPago">💳 Registrar pagos</button><button data-f="altaAlumno">➕ Alta de alumno</button></div>';
+  h+='<div class="acc"><button data-f="asignarPlantillaMenu">📋 Asignar plantilla a un alumno</button><button data-f="planesEnviarMenu">📤 Planes para enviar</button><button data-f="registrarPago">💳 Registrar pagos</button><button data-f="altaAlumno">➕ Alta de alumno</button></div>';
   h+='<div class="fil"><button data-s=""'+(FIL===''?' class="on"':'')+'>Todos</button>'+secs.map(function(s){var k=secClave(s.t),n=(s.t.match(/\((\d+)\)\s*$/)||[])[1]||s.al.length;return '<button data-s="'+esc(k)+'"'+(FIL===k?' class="on"':'')+'>'+esc(k.charAt(0)+k.slice(1).toLowerCase())+' ('+n+')</button>'}).join('')+'<input id="iq" type="search" placeholder="Buscar en la tabla" value="'+esc(QI)+'"><button id="iPlegar">⇕ Plegar / desplegar todo</button></div>';
   h+='<div class="tw"><table class="ti"><thead><tr><th>Alumno</th><th>Chat</th><th>Plan vigente</th><th>Semana y vencimiento</th><th>Le toca después</th><th>Pago del mes</th><th>Precio</th><th>Entrenó</th></tr></thead><tbody>';
   var nada=true,lk=function(u,t){return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':esc(t)};
@@ -304,7 +315,7 @@ function abrirApp(rehacer){
 }
 $('bApp').onclick=function(){abrirApp(false)};
 // ===================== v5: navegación, 🗓 Mi semana, 🧱 Plantillas, 🏋️ Ejercicios =====================
-var VISTAS=['sem','pls','ejs'],VOLVER='';
+var VISTAS=['sem','ren','pls','ejs'],VOLVER='';
 function ocultarVistas(){VISTAS.forEach(function(v){$(v).hidden=true});document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('on')});}
 function navOn(id){var b=document.querySelector('.nav button[data-v="'+id+'"]');if(b)b.classList.add('on');}
 function abrirVista(id,tit){
@@ -456,9 +467,68 @@ $('ejs').addEventListener('submit',function(e){e.preventDefault();var f=e.target
 
 // ---------- navegación ----------
 document.querySelector('.nav').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.v;
-  if(v==='fa')abrirApp(false);else if(v==='ini')abrirIni(false);else if(v==='sem')abrirSem('');else if(v==='pls')abrirPls(false);else if(v==='ejs')abrirEjs(false);else if(v==='menu')$('bMenu').onclick();
+  if(v==='fa')abrirApp(false);else if(v==='ini')abrirIni(false);else if(v==='sem')abrirSem('');else if(v==='ren')abrirRen(false);else if(v==='pls')abrirPls(false);else if(v==='ejs')abrirEjs(false);else if(v==='menu')$('bMenu').onclick();
   if(window.innerWidth<900)$('app').classList.add('ed');});
 window.addEventListener('resize',function(){if(!$('sem').hidden&&SEM)pintarSem();});
+// ===================== v6: 🔁 RENOVACIONES DE LA SEMANA =====================
+var REN=null,RENCOMP=ls('renComp')==='1',RENRES={};
+function abrirRen(forzar){if(!abrirVista('ren','Renovaciones'))return;if(REN&&!forzar){pintarRen();return;}cargando('Buscando los planes que vencen…');
+  panelRpc('renovLista',[]).then(function(r){REN=r;RENRES={};pintarRen();}).catch(function(e){aviso('No pude cargar las renovaciones: '+e.message)}).finally(listo);}
+function waLink(num,t){return 'https://wa.me/'+(num||'')+'?text='+encodeURIComponent(t);}
+function txtPlanNuevo(sal,tit,ini,url){return 'Hola '+sal+'! 💪 Ya tenés tu plan nuevo'+(tit?' ('+tit+')':'')+(ini?', arranca el '+ini:'')+'. Ya lo podés ver en la app'+(url?' o acá: '+url:'')+' . Cualquier duda me escribís.';}
+function diasTxt2(d){return d<0?'venció hace '+(-d)+(d===-1?' día':' días'):d===0?'vence hoy':'vence en '+d+(d===1?' día':' días');}
+function pintarRen(){
+  var R=REN,h='<div class="phd"><h2>🔁 Renovaciones</h2><span class="smu">Planes que vencen en los próximos 7 días o ya vencieron, los que armaste y falta mandar, y los que arrancan pronto.</span><span style="flex:1"></span><button class="b2" data-rre="1">↻</button></div>';
+  var opts=function(sel){return '<option value="">— elegí la plantilla —</option>'+R.claves.map(function(k){return '<option'+(k===sel?' selected':'')+' value="'+esc(k)+'">'+esc(k)+'</option>'}).join('');};
+  // 1) para armar
+  h+='<section class="rc"><div class="rch"><h3>1 · Para armar <b>'+R.arm.length+'</b></h3>'+(R.arm.length?'<label class="smu"><input type="checkbox" id="rComp"'+(RENCOMP?' checked':'')+'> Compartir cada plan con el alumno al crearlo</label><button class="b1" id="rTodos">Crear los marcados</button>':'')+'</div>';
+  if(!R.arm.length)h+='<p class="smu" style="padding:6px 2px">✓ No vence ningún plan en los próximos 7 días.</p>';
+  R.arm.forEach(function(a,i){var res=RENRES[a.n],k=a.sig||'';
+    h+='<div class="rr'+(res&&res.ok?' hecho':'')+'"><div class="rn">'+(res&&res.ok?'':'<input type="checkbox" class="rck" data-ri="'+i+'"'+(k&&!a.falta?' checked':'')+' aria-label="Marcar">')+'<div><b data-rfi="'+esc(a.n)+'" class="rlink">'+esc(a.n)+'</b>'+(a.pres?' <span class="tag">presencial</span>':'')
+      +'<small class="'+(a.dias<0?'rojo':'')+'">'+diasTxt2(a.dias)+' ('+esc(a.vence)+')'+(a.hechos!=null?' · entrenó '+a.hechos+' de '+a.total:'')+'</small>'
+      +(a.falta?'<small class="ambar">⏳ Le faltan '+a.falta+' entrenos: quizás conviene extenderle el plan (📇 Ficha → Cambiar fechas) en vez de renovar.</small>':'')
+      +(a.bit?'<small class="nota">📌 '+esc(a.bit)+'</small>':'')+'<small>Ahora: '+esc(a.act||'—')+'</small></div></div>';
+    if(res&&res.ok)h+='<div class="rok">✅ <a href="'+esc(res.url)+'" target="_blank" rel="noopener">'+esc(res.titulo)+'</a> · arranca el '+esc(res.inicio)+(res.aviso?'<small>'+esc(res.aviso)+'</small>':'')+'</div><div class="ra"><button class="b2" data-rrev="'+esc(a.n)+'">✏️ Revisar el plan</button><a class="b1" target="_blank" rel="noopener" href="'+esc(waLink(res.wsp||a.wsp,txtPlanNuevo(res.saludo||a.saludo,res.titulo,res.inicio,res.url)))+'">📲 Mandar WhatsApp</a></div>';
+    else h+='<label class="rs">Plan nuevo<select data-rsel="'+i+'">'+opts(k)+'</select></label><label class="rd">Arranca<input type="date" data-rini="'+i+'" value="'+esc(a.iniSug)+'"></label><div class="ra">'+(res&&res.err?'<small class="rojo">⚠ '+esc(res.err)+'</small>':'')+(res&&res.cre?'<small>⏳ creando…</small>':'<button class="b1" data-rcre="'+i+'">Crear</button>')+'</div>';
+    h+='</div>';});
+  h+='</section>';
+  // 2) armados sin compartir
+  h+='<section class="rc"><div class="rch"><h3>2 · Armados, falta compartir o avisar <b>'+R.comp.length+'</b></h3></div>';
+  if(!R.comp.length)h+='<p class="smu" style="padding:6px 2px">✓ No hay planes armados sin compartir.</p>';
+  R.comp.forEach(function(a,i){var res=RENRES['c:'+a.n];
+    h+='<div class="rr"><div class="rn"><div><b data-rfi="'+esc(a.n)+'" class="rlink">'+esc(a.n)+'</b><small>'+esc(a.act)+' · arranca el '+esc(a.ini)+'</small>'+(a.email?'':'<small class="rojo">Sin email cargado: no se puede compartir.</small>')+'</div></div><div></div><div></div>'
+      +'<div class="ra"><button class="b2" data-rrev="'+esc(a.n)+'">✏️ Revisar</button>'+(res&&res.ok?'<span class="okt">✓ Compartido</span><a class="b1" target="_blank" rel="noopener" href="'+esc(waLink(a.wsp,txtPlanNuevo(a.saludo,a.act.replace(/^[A-Z]+-F\d\s*·\s*/,''),a.ini,a.url)))+'">📲 Mandar WhatsApp</a>':'<button class="b1" data-rcomp="'+i+'"'+(a.email?'':' disabled')+'>Compartir y avisar</button>')+'</div></div>';});
+  h+='</section>';
+  // 3) listos
+  h+='<section class="rc"><div class="rch"><h3>3 · Listos, arrancan pronto <b>'+R.listos.length+'</b></h3></div>';
+  if(!R.listos.length)h+='<p class="smu" style="padding:6px 2px">Ninguno arranca en las próximas 2 semanas.</p>';
+  R.listos.forEach(function(a){h+='<div class="rr"><div class="rn"><div><b data-rfi="'+esc(a.n)+'" class="rlink">'+esc(a.n)+'</b><small>'+esc(a.act)+' · arranca el '+esc(a.ini)+' · ✓ compartido</small></div></div><div></div><div></div><div class="ra"><button class="b2" data-rrev="'+esc(a.n)+'">✏️ Revisar</button><a class="b2" target="_blank" rel="noopener" href="'+esc(waLink(a.wsp,txtPlanNuevo(a.saludo,a.act.replace(/^[A-Z]+-F\d\s*·\s*/,''),a.ini,a.url)))+'">📲 WhatsApp</a></div></div>';});
+  h+='</section>';
+  var sc=$('ren').scrollTop;$('ren').innerHTML=h;$('ren').scrollTop=sc;
+}
+function renCrear(cola){if(!cola.length)return;var hechos=0,err=0;
+  cola.forEach(function(i){RENRES[REN.arm[i].n]={cre:1}});pintarRen();
+  (function sig(){if(!cola.length){aviso('✅ '+hechos+' plan'+(hechos===1?'':'es')+' creado'+(hechos===1?'':'s')+(err?' · '+err+' con error':'')+'. Revisalos y mandá el WhatsApp desde acá.');panelRpc('construirInicio',[]).catch(function(){});INI=null;return;}
+    var i=cola.shift(),a=REN.arm[i],k=a.sig,d=a.iniSug;
+    panelRpc('crearPlanLote',[a.n,k,d,RENCOMP]).then(function(r){hechos++;r.ok=1;RENRES[a.n]=r;}).catch(function(e){err++;RENRES[a.n]={err:e.message};}).finally(function(){pintarRen();sig();});})();
+}
+$('ren').addEventListener('change',function(e){var t=e.target;
+  if(t.id==='rComp'){RENCOMP=t.checked;ls('renComp',RENCOMP?'1':'0');}
+  if(t.dataset.rsel!==undefined){var a=REN.arm[+t.dataset.rsel];a.sig=t.value;var c=document.querySelector('.rck[data-ri="'+t.dataset.rsel+'"]');if(c&&t.value)c.checked=true;}
+  if(t.dataset.rini!==undefined){REN.arm[+t.dataset.rini].iniSug=t.value;}});
+$('ren').addEventListener('click',function(e){var t=e.target.closest('button,b.rlink');if(!t)return;
+  if(t.dataset.rre){abrirRen(true);return;}
+  if(t.dataset.rfi){VOLVER='ren';panelAbrir(t.dataset.rfi,'lateral');return;}
+  if(t.dataset.rrev){VOLVER='ren';panelAbrir(t.dataset.rrev,'grande');return;}
+  var faltan=function(L){return L.filter(function(i){return !REN.arm[i].sig})};
+  if(t.dataset.rcre!==undefined){var i=+t.dataset.rcre;if(!REN.arm[i].sig){aviso('Elegí la plantilla del plan nuevo de '+REN.arm[i].n+'.');return;}
+    if(!confirm('¿Crear el plan nuevo de '+REN.arm[i].n+'?\n\n'+REN.arm[i].sig+'\nArranca: '+REN.arm[i].iniSug.split('-').reverse().join('/')+(RENCOMP?'\nY se lo comparto.':'')))return;renCrear([i]);return;}
+  if(t.id==='rTodos'){var L=[].slice.call(document.querySelectorAll('.rck:checked')).map(function(c){return +c.dataset.ri});if(!L.length){aviso('Marcá al menos un alumno.');return;}
+    var f=faltan(L);if(f.length){aviso('Falta elegir la plantilla de: '+f.map(function(i){return REN.arm[i].n}).join(', ')+'.');return;}
+    if(!confirm('¿Crear '+L.length+' plan'+(L.length===1?'':'es')+' nuevo'+(L.length===1?'':'s')+'?\n\n'+L.map(function(i){return '• '+REN.arm[i].n+' → '+REN.arm[i].sig}).join('\n')+(RENCOMP?'\n\nY se los comparto a cada uno.':'')))return;renCrear(L);return;}
+  if(t.dataset.rcomp!==undefined){var a=REN.comp[+t.dataset.rcomp];t.disabled=true;t.textContent='Compartiendo…';
+    panelRpc('compartirPlan',[a.n]).then(function(em){RENRES['c:'+a.n]={ok:1};pintarRen();aviso('✓ Le compartí el plan a '+em+'. Ahora tocá 📲 Mandar WhatsApp.');}).catch(function(x){t.disabled=false;t.textContent='Compartir y avisar';aviso(x.message)});}
+});
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
