@@ -9,28 +9,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--nv:#031926;--nv2:#0b2b3d;--cy:#19a9d8;--ink:#e8f1f6;--mu:#9fc3d6;--ln:#1d3a4c}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--nv);color:var(--ink);font-family:Montserrat,system-ui,sans-serif}
-[hidden]{display:none!important}#vApp{height:100%}
-.top{height:54px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--ln);background:var(--nv)}
-.top b{font-weight:800;font-size:15px;white-space:nowrap}.top .sp{flex:1}
-.top button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--ln);border-radius:10px;padding:7px 12px;cursor:pointer}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--nv);color:var(--ink);font-family:Montserrat,system-ui,sans-serif}
+[hidden]{display:none!important}#vApp{height:100%}#vLogin{height:100%;overflow:auto}
+.top{height:54px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--ln);background:var(--nv)}
+.top b{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:300px}.top .sp{flex:1}
+.top button{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:transparent;border:1px solid var(--ln);border-radius:10px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.top button.on{background:var(--cy);border-color:var(--cy);color:var(--nv)}
+.top #cerrar{border-color:#ff8a7a;color:#ffb3a8}
+.tabs{display:flex;gap:6px}
 .app{display:flex;height:calc(100% - 54px)}
 .lado{width:280px;flex:none;border-right:1px solid var(--ln);display:flex;flex-direction:column}
-.lado input{margin:12px;font:inherit;font-size:14px;color:var(--ink);background:var(--nv2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.lado input{margin:12px 12px 8px;font:inherit;font-size:14px;color:var(--ink);background:var(--nv2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.menuBtn{margin:0 12px 10px;font:inherit;font-weight:800;font-size:14px;color:var(--nv);background:var(--cy);border:0;border-radius:10px;padding:10px;cursor:pointer}
 .lista{flex:1;overflow:auto;padding:0 8px 16px}
 .it{padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:2px}.it:hover{background:var(--nv2)}.it.on{background:var(--cy);color:var(--nv)}
 .it b{display:block;font-size:14px}.it span{font-size:12px;color:var(--mu)}.it.on span{color:#0b3a4f}
-.cuerpo{flex:1;position:relative;background:#fff}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-.vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:var(--nv);color:var(--mu);text-align:center;padding:30px}
+.cuerpo{flex:1;position:relative;background:#fff;min-width:0}
+.cuerpo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.vacio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:var(--nv);color:var(--mu);text-align:center;padding:30px;line-height:1.5}
 .vacio b{color:#fff;font-size:18px}
+.carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,25,38,.85);color:#fff;font-weight:700;z-index:5}
+.menu{position:absolute;inset:0;overflow:auto;background:var(--nv);padding:18px 22px 40px;z-index:4}
+.menu h2{font-size:18px;margin:0 0 14px}.menu h3{font-size:12.5px;color:var(--mu);margin:20px 0 8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.menu .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.menu button{text-align:left;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--nv2);border:1px solid var(--ln);border-radius:12px;padding:12px 14px;cursor:pointer}
+.menu button:hover{border-color:var(--cy)}.menu button:disabled{opacity:.5}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.modal .box{background:#fff;color:#1F2D3D;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;max-width:96vw;max-height:94vh}
+.modal .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#031926;color:#fff;font-weight:700;font-size:14px}
+.modal .hd span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modal .hd button{font:inherit;font-weight:800;background:transparent;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:5px 12px;cursor:pointer}
+.modal iframe{flex:1;border:0;width:100%}
+#avisos{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:30;width:min(560px,92vw)}
+.msg{background:#0b2b3d;border:1px solid var(--cy);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45;white-space:pre-wrap;z-index:30;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.msg button{float:right;margin:-4px -6px 0 10px;background:transparent;border:0;color:#9fc3d6;font-size:18px;cursor:pointer}
 .login{max-width:380px;margin:60px auto;padding:24px;background:var(--nv2);border:1px solid var(--ln);border-radius:16px}
 .login h1{font-size:20px;margin:0 0 6px}.login p{color:var(--mu);font-size:13.5px;line-height:1.5}
 .login input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--nv);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:6px 0 12px}
 .login button{width:100%;font:inherit;font-weight:800;font-size:15px;background:var(--cy);color:var(--nv);border:0;border-radius:12px;padding:14px;cursor:pointer}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
-.carga{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,25,38,.85);color:#fff;font-weight:700}
-@media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}}
+@media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
 </head>
 <body>
@@ -45,47 +63,103 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff
   </div>
 </div>
 <div id="vApp" hidden>
-  <div class="top"><button id="volver" hidden>← Alumnos</button><b id="tit">Panel del entrenador</b><span class="sp"></span><button id="recargar">↻ Actualizar</button><button id="salir">Salir</button></div>
+  <div class="top">
+    <b id="tit">Panel del entrenador</b>
+    <div class="tabs" id="tabs" hidden><button id="tFicha" class="on">📇 Ficha</button><button id="tGrande">📋 Plan en grande</button></div>
+    <span class="sp"></span>
+    <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
+  </div>
   <div class="app" id="app">
-    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><div class="lista" id="lista"></div></div>
-    <div class="cuerpo"><div class="vacio" id="vacio"><b>Elegí un alumno</b>Vas a ver su ficha y su plan, y podés editarlos acá mismo.</div><iframe id="fr" hidden title="Ficha y plan del alumno"></iframe><div class="carga" id="carga" hidden>Cargando…</div></div>
+    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><button class="menuBtn" id="bMenu">☰ Menú del Panel</button><div class="lista" id="lista"></div></div>
+    <div class="cuerpo">
+      <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
+      <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe>
+      <div class="menu" id="menu" hidden></div>
+      <div class="carga" id="carga" hidden>Cargando…</div>
+    </div>
   </div>
 </div>
+<div id="modales"></div><div id="avisos"></div>
 <script>
 var EXEC='https://script.google.com/macros/s/AKfycbwooXKZcC1i7Ej4ossBgZpTXB71E-ApZ7E0F6_6kuFGq8IXeZhOfYLO9kxmBPAM0s_w/exec';
-var $=function(i){return document.getElementById(i)},AUTH=null,AL=[],actual='';
+var MENU=[{"g": "📋 Planes", "l": "📋 Asignar plantilla a un alumno", "f": "asignarPlantillaMenu"}, {"g": "📋 Planes", "l": "🔁 Renovar planes (varios a la vez)", "f": "renovarVarios"}, {"g": "📋 Planes", "l": "📤 Planes para enviar (compartir varios a la vez)", "f": "planesEnviarMenu"}, {"g": "📋 Planes", "l": "↩️ Deshacer el último plan creado", "f": "deshacerPlanMenu"}, {"g": "🧩 Extras del plan", "l": "⏱️ Acondicionamiento y carrera de un alumno", "f": "acondMenu"}, {"g": "🧩 Extras del plan", "l": "⚡ Velocidad de un alumno", "f": "velMenu"}, {"g": "👤 Alumnos", "l": "📝 Solicitudes de ingreso (ver y link del formulario)", "f": "solicitudesMenu"}, {"g": "👤 Alumnos", "l": "➕ Alta de alumno nuevo", "f": "altaAlumno"}, {"g": "👤 Alumnos", "l": "✏️ Cambiar el nombre de un alumno", "f": "renombrarMenu"}, {"g": "💳 Pagos y finanzas", "l": "💳 Registrar pagos (varios a la vez)", "f": "registrarPago"}, {"g": "💳 Pagos y finanzas", "l": "💳 Mis datos de cobro (los que ve cada alumno en la app)", "f": "cobroMenu"}, {"g": "💳 Pagos y finanzas", "l": "➖ Registrar gasto o ingreso extra", "f": "gastoMenu"}, {"g": "💳 Pagos y finanzas", "l": "💰 Ver finanzas", "f": "finMenu"}, {"g": "💳 Pagos y finanzas", "l": "💲 Actualizar precios (varios a la vez)", "f": "actualizarPrecios"}, {"g": "💳 Pagos y finanzas", "l": "📈 Aumentos: ver y organizar", "f": "aumentosMenu"}, {"g": "💳 Pagos y finanzas", "l": "✉️ Aumentos: revisar y enviar avisos", "f": "aumentosEnviarMenu"}, {"g": "💳 Pagos y finanzas", "l": "✉️ Recordatorio automático de pago (email)", "f": "recordatorioPagoMenu"}, {"g": "💳 Pagos y finanzas", "l": "📧 Enviar aviso por email (a varios)", "f": "avisoEmailMenu"}, {"g": "📣 Para los alumnos", "l": "👤 Perfiles de los alumnos", "f": "perfilesMenu"}, {"g": "📣 Para los alumnos", "l": "📬 Resumen mensual por email", "f": "resumenMensualMenu"}, {"g": "📣 Para los alumnos", "l": "🎂 Cumpleaños de los alumnos", "f": "cumpleMenu"}, {"g": "📣 Para los alumnos", "l": "👀 A quién mirar (alertas de entrenador)", "f": "alertasMenu"}, {"g": "📣 Para los alumnos", "l": "📥 Novedades de los alumnos (notas y comentarios de la app)", "f": "novedadesMenu"}, {"g": "📣 Para los alumnos", "l": "🎆 Mi año (imagen de fin de año de cada alumno)", "f": "tu2026Menu"}, {"g": "Panel", "l": "📊 Actualizar estadísticas y logros", "f": "actualizarEstadisticasMenu"}, {"g": "🔧 Mantenimiento (se hace solo)", "l": "🔄 Forzar actualización ahora (pagos, SEMANA, plantillas, INICIO)", "f": "forzarActualizacion"}, {"g": "🧱 Plantillas", "l": "🧹 Revisar y arreglar las plantillas (Carga, links, celdas combinadas)", "f": "revPlantillasMenu"}, {"g": "🧱 Plantillas", "l": "📥 Crear plantillas preparadas (lote de Claude)", "f": "loteMenu"}, {"g": "🧱 Plantillas", "l": "🔢 Arreglar la tabla de % del plan de un alumno", "f": "repararTablaPctMenu"}, {"g": "🧱 Plantillas", "l": "🔥 Actualizar biblioteca de entradas en calor (desde las plantillas)", "f": "ecImportar"}, {"g": "🔧 Mantenimiento (se hace solo)", "l": "💾 Copia de seguridad ahora", "f": "copiaSeguridadMenu"}, {"g": "🔧 Mantenimiento (se hace solo)", "l": "💾 Copia automática semanal (activar / desactivar)", "f": "copiaSemanalMenu"}];
+var $=function(i){return document.getElementById(i)},AUTH=null,AL=[],ULT={},URLSH='',actual='',vista='lateral',enMenu=false;
 function guardar(a){try{localStorage.setItem('panelAuth',JSON.stringify(a))}catch(e){}}
 function leer(){try{return JSON.parse(localStorage.getItem('panelAuth')||'null')}catch(e){return null}}
-function panelRpc(fn,args){return fetch(EXEC,{method:'POST',body:JSON.stringify({e:AUTH.e,p:AUTH.p,fn:fn,a:args||[]})}).then(function(r){return r.json()}).then(function(d){if(d.error){if(/PIN|inválido/i.test(d.error)){salir(d.error)}throw new Error(d.error)}return d.r;});}
-window.panelRpc=panelRpc;
-var SHIM='<script>(function(){var P=parent;function run(ok,ko){return new Proxy({},{get:function(t,k){if(k==="withSuccessHandler")return function(f){return run(f,ko)};if(k==="withFailureHandler")return function(f){return run(ok,f)};if(k==="withUserObject")return function(){return run(ok,ko)};return function(){var a=[].slice.call(arguments);if(k==="editorSeleccion"){setTimeout(function(){ok&&ok("")},0);return;}if(k==="abrirEditorGrande"){P.panelAbrir(a[0]);ok&&setTimeout(function(){ok()},0);return;}P.panelRpc(k,a).then(function(r){ok&&ok(r)},function(e){if(ko)ko(e);else alert(e.message)});}}})}window.google={script:{run:run(null,null),host:{close:function(){P.panelCerrar()}}}};})();<\/script>';
-function modo(){return window.innerWidth<900?'lateral':'grande'}
-function panelAbrir(nombre){
-  actual=nombre||'';pintar();$('app').classList.add('ed');$('volver').hidden=window.innerWidth>=900;
-  $('tit').textContent=String(nombre).indexOf('PLANTILLA::')===0?'Plantilla: '+nombre.slice(11):(nombre||'Panel del entrenador');
-  $('carga').hidden=false;
-  panelRpc('panelHtml',[modo(),nombre]).then(function(h){var fr=$('fr');fr.srcdoc=h.replace(/<head>/i,'<head>'+SHIM);fr.hidden=false;$('vacio').hidden=true;fr.onload=function(){$('carga').hidden=true};})
-  .catch(function(e){$('carga').hidden=true;alert('No pude abrir: '+e.message)});
+function aviso(t){if(!t)return;var d=document.createElement('div');d.className='msg';d.innerHTML='<button aria-label="Cerrar">×</button>';d.appendChild(document.createTextNode(t));d.querySelector('button').onclick=function(){d.remove()};$('avisos').appendChild(d);setTimeout(function(){d.remove()},12000);}
+window.panelAviso=aviso;
+function avisoHoja(t){aviso(t);var d=$('avisos').lastElementChild;if(d&&URLSH){var a=document.createElement('a');a.href=URLSH;a.target='_blank';a.rel='noopener';a.textContent='Abrir el Panel en Sheets ↗';a.style.cssText='display:block;margin-top:8px;color:#19a9d8;font-weight:700';d.appendChild(a);}}
+function post(fn,args,extra){var b={e:AUTH.e,p:AUTH.p,fn:fn,a:args||[]};for(var k in extra)b[k]=extra[k];return fetch(EXEC,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()});}
+function mostrarUi(u){if(!u)return;(u.msgs||[]).forEach(aviso);(u.dlg||[]).forEach(function(x){abrirModal(x.html,x.t,x.w,x.h)});}
+function panelRpc(fn,args){
+  var extra={conf:[],resp:[]};
+  function vuelta(){return post(fn,args,extra).then(function(d){
+    if(d.need==='confirm'){extra.conf.push(confirm(d.text));return vuelta();}
+    if(d.need==='prompt'){extra.resp.push(prompt(d.text,''));return vuelta();}
+    ULT=d.ui||{};mostrarUi(d.ui);
+    if(d.error){if(/PIN incorrecto|Link del entrenador/i.test(d.error))salir(d.error);throw new Error(d.error);}
+    return d.r;});}
+  return vuelta();
 }
-function panelCerrar(){$('app').classList.remove('ed');$('volver').hidden=true;$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';$('tit').textContent='Panel del entrenador';pintar();}
+window.panelRpc=panelRpc;
+var SHIM='<script>(function(){var P=parent;function run(ok,ko){return new Proxy({},{get:function(t,k){if(k==="withSuccessHandler")return function(f){return run(f,ko)};if(k==="withFailureHandler")return function(f){return run(ok,f)};if(k==="withUserObject")return function(){return run(ok,ko)};return function(){var a=[].slice.call(arguments);if(k==="editorSeleccion"){setTimeout(function(){ok&&ok("")},0);return;}if(k==="abrirEditorGrande"){P.panelAbrir(a[0],"grande");ok&&setTimeout(function(){ok()},0);return;}P.panelRpc(k,a).then(function(r){ok&&ok(r)},function(e){if(ko)ko(e);else P.panelAviso(e.message)});}}})}window.google={script:{run:run(null,null),host:{close:function(){P.panelHostClose(window)},setHeight:function(){},setWidth:function(){},editor:{focus:function(){}}}}};})();<\/script>';
+function conShim(h){return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,function(m){return m+SHIM}):SHIM+h;}
+function abrirModal(html,t,w,h){
+  var m=document.createElement('div');m.className='modal';
+  m.innerHTML='<div class="box" style="width:'+Math.min(w||640,window.innerWidth-24)+'px;height:'+Math.min((h||560)+46,window.innerHeight-24)+'px"><div class="hd"><span></span><button>✕ Cerrar</button></div><iframe></iframe></div>';
+  m.querySelector('span').textContent=t||'';m.querySelector('button').onclick=function(){cerrarModal(m)};
+  $('modales').appendChild(m);m.querySelector('iframe').srcdoc=conShim(html);
+}
+function cerrarModal(m){m.remove();if(actual&&!enMenu)recargarFicha();}
+window.panelHostClose=function(win){
+  var fs=document.querySelectorAll('.modal iframe');
+  for(var i=0;i<fs.length;i++)if(fs[i].contentWindow===win){cerrarModal(fs[i].closest('.modal'));return;}
+  if($('fr').contentWindow===win)panelCerrar();
+};
+function recargarFicha(){try{var w=$('fr').contentWindow;if(w&&w.recargar)w.recargar();}catch(e){}}
+function cambios(){try{var w=$('fr').contentWindow;return w&&w.cuantos?w.cuantos():0}catch(e){return 0}}
+function modo(){return window.innerWidth<900&&vista==='grande'?'lateral':vista}
+function titulo(t){$('tit').textContent=t;}
+function panelAbrir(nombre,v){
+  if(v)vista=v;actual=nombre||'';enMenu=false;pintar();$('menu').hidden=true;$('app').classList.add('ed');
+  var esPl=String(nombre).indexOf('PLANTILLA::')===0;
+  $('tabs').hidden=esPl||window.innerWidth<900;$('cerrar').hidden=false;
+  $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');
+  titulo(esPl?'Plantilla: '+nombre.slice(11):(nombre||'Panel del entrenador'));
+  $('carga').hidden=false;
+  panelRpc('panelHtml',[modo(),nombre]).then(function(h){var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
+  .catch(function(e){$('carga').hidden=true;aviso('No pude abrir: '+e.message)});
+}
+function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
 window.panelAbrir=panelAbrir;window.panelCerrar=panelCerrar;
+$('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;panelCerrar();};
+function cambiarVista(v){if(vista===v||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
+$('tFicha').onclick=function(){cambiarVista('lateral')};$('tGrande').onclick=function(){cambiarVista('grande')};
 function sinTilde(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
-function pintar(){var q=sinTilde($('q').value),h='';AL.forEach(function(x){if(q&&sinTilde(x[0]+' '+x[1]).indexOf(q)<0)return;h+='<div class="it'+(x[0]===actual?' on':'')+'" data-n="'+x[0].replace(/"/g,'&quot;')+'"><b>'+x[0].replace(/</g,'&lt;')+'</b>'+(x[1]?'<span>'+x[1].replace(/</g,'&lt;')+'</span>':'')+'</div>';});$('lista').innerHTML=h||'<p style="color:#9fc3d6;padding:10px">Sin resultados.</p>';}
-$('lista').addEventListener('click',function(e){var it=e.target.closest('.it');if(!it)return;var fr=$('fr');if(actual&&actual!==it.dataset.n&&fr.contentWindow&&fr.contentWindow.cuantos&&fr.contentWindow.cuantos()){alert('Guardá o descartá los cambios de '+actual+' antes de pasar a otro alumno.');return;}panelAbrir(it.dataset.n);});
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function pintar(){var q=sinTilde($('q').value),h='';AL.forEach(function(x){var n=Array.isArray(x)?x[0]:x,s=Array.isArray(x)?x[1]:'';if(q&&sinTilde(n+' '+s).indexOf(q)<0)return;h+='<div class="it'+(n===actual?' on':'')+'" data-n="'+esc(n)+'"><b>'+esc(n)+'</b>'+(s&&s!==n?'<span>'+esc(s)+'</span>':'')+'</div>';});$('lista').innerHTML=h||'<p style="color:#9fc3d6;padding:10px">Sin resultados.</p>';}
+$('lista').addEventListener('click',function(e){var it=e.target.closest('.it');if(!it)return;if(actual&&actual!==it.dataset.n&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de pasar a otro alumno.');return;}panelAbrir(it.dataset.n,'lateral');});
 $('q').addEventListener('input',pintar);
-$('volver').onclick=function(){var fr=$('fr');if(fr.contentWindow&&fr.contentWindow.cuantos&&fr.contentWindow.cuantos()){alert('Guardá o descartá los cambios antes de volver.');return;}panelCerrar();};
-$('recargar').onclick=function(){cargarLista();if(actual)panelAbrir(actual);};
-function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+e.message+'</p>'});}
+$('recargar').title='Actualizar';$('recargar').onclick=function(){cargarLista();if(actual&&!cambios())panelAbrir(actual);};
+function pintarMenu(){var g={},orden=[];MENU.forEach(function(x){if(!g[x.g]){g[x.g]=[];orden.push(x.g);}g[x.g].push(x);});
+  var h='<h2>☰ Menú del Panel</h2><p style="color:#9fc3d6;font-size:13px;margin:-6px 0 6px">Lo mismo que el menú 🏋️ Panel de Sheets. Las ventanas se abren acá, encima.</p>';
+  orden.forEach(function(k){h+='<h3>'+esc(k)+'</h3><div class="g">'+g[k].map(function(x){return '<button data-f="'+esc(x.f)+'">'+esc(x.l)+'</button>';}).join('')+'</div>';});
+  $('menu').innerHTML=h;}
+$('bMenu').onclick=function(){if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de abrir el menú.');return;}
+  if(actual)panelCerrar();enMenu=true;$('app').classList.add('ed');$('menu').hidden=false;$('vacio').hidden=true;$('cerrar').hidden=false;titulo('Menú del Panel');};
+$('menu').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;b.disabled=true;$('carga').hidden=false;
+  panelRpc(b.dataset.f,[]).then(function(r){if(typeof r==='string'&&r){aviso(r);return;}if(!(ULT.msgs||[]).length&&!(ULT.dlg||[]).length)avisoHoja('✅ Listo. Esto se ve en una hoja del Panel.');}).catch(function(x){aviso(x.message);}).finally(function(){b.disabled=false;$('carga').hidden=true;});});
+function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
-$('salir').onclick=function(){salir('')};
+$('salir').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar. ¿Salir igual?'))return;salir('')};
 $('entrar').onclick=function(){
   var l=$('lk').value.trim(),m=l.match(/[?&]e=([A-Za-z0-9]+)/),e=m?m[1]:l.replace(/[^A-Za-z0-9]/g,''),p=$('pin').value.trim();
   if(!e||!p){$('lerr').textContent='Completá el link y el PIN.';return;}
   AUTH={e:e,p:p};$('entrar').disabled=true;$('entrar').textContent='Entrando…';
-  panelRpc('panelHola',[]).then(function(){guardar(AUTH);iniciar();}).catch(function(x){$('lerr').textContent=x.message;AUTH=null;}).finally(function(){$('entrar').disabled=false;$('entrar').textContent='Entrar';});
+  panelRpc('panelHola',[]).then(function(r){guardar(AUTH);iniciar(r);}).catch(function(x){$('lerr').textContent=x.message;AUTH=null;}).finally(function(){$('entrar').disabled=false;$('entrar').textContent='Entrar';});
 };
-function iniciar(){$('vLogin').hidden=true;$('vApp').hidden=false;cargarLista();}
-window.addEventListener('beforeunload',function(ev){var fr=$('fr');if(fr.contentWindow&&fr.contentWindow.cuantos&&fr.contentWindow.cuantos()){ev.preventDefault();ev.returnValue='';}});
+function iniciar(r){if(r&&r.url)URLSH=r.url;else panelRpc('panelHola',[]).then(function(x){URLSH=x&&x.url||''}).catch(function(){});$('vLogin').hidden=true;$('vApp').hidden=false;pintarMenu();cargarLista();}
+window.addEventListener('beforeunload',function(ev){if(cambios()){ev.preventDefault();ev.returnValue='';}});
 (function(){var m=location.search.match(/[?&]e=([A-Za-z0-9]+)/);AUTH=leer();if(AUTH){iniciar();return;}if(m)$('lk').value=m[1];$('vLogin').hidden=false;})();
 </script>
 </body>
