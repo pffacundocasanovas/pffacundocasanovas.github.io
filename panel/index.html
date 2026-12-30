@@ -215,13 +215,18 @@ $('bIni').onclick=function(){abrirIni(false)};
 
 // ---- v4: 🏠 Inicio = el mismo panel del entrenador de la app (filtros, orden, novedades, Hoy, alta, aviso a todos)
 var APP_OK=false;
+// En la compu el panel de la app usa todo el ancho: Hoy y alumnos en columnas, filtros sin barra de desplazamiento
+var ANCHO='<style>@media (min-width:1000px){.wrap{max-width:1600px!important}'
+ +'#hoy{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px;align-items:start}#hoy>.hhb,#hoy>.hok,#hoy>.fsub{grid-column:1/-1}#hoy details.hg{margin:0!important}'
+ +'#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:12px;align-items:start}#lista>:not(article){grid-column:1/-1}#lista>article{margin:0!important}'
+ +'.flt{flex-wrap:wrap!important;overflow:visible!important}.novb,.bus{max-width:none}.modal>div{max-width:860px!important}.kp{max-width:900px}}</style>';
 function abrirApp(rehacer){
   if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de ir al Inicio.');return;}
   if(actual)panelCerrar();enMenu=true;$('menu').hidden=true;$('ini').hidden=true;$('app').classList.add('ed');$('vacio').hidden=true;$('cerrar').hidden=true;titulo('Inicio');$('fa').hidden=false;
   if(APP_OK&&!rehacer)return;
   try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
   $('carga').textContent='Cargando tu panel…';$('carga').hidden=false;
-  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h);APP_OK=true;})
+  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;})
   .catch(function(e){$('carga').hidden=true;$('carga').textContent='Cargando…';aviso('No pude abrir el panel: '+e.message);abrirIni(false);});
 }
 $('bApp').onclick=function(){abrirApp(false)};
