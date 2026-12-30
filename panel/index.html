@@ -83,11 +83,11 @@
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
   <div class="app" id="app">
-    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><button class="menuBtn" id="bIni" style="background:#fff">🏠 Inicio</button><button class="menuBtn" id="bMenu">☰ Menú del Panel</button><div class="lista" id="lista"></div></div>
+    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><button class="menuBtn" id="bApp" style="background:#fff">🏠 Inicio</button><button class="menuBtn" id="bIni" style="background:transparent;color:#e8f1f6;border:1px solid #1d3a4c">📋 Tabla de alumnos</button><button class="menuBtn" id="bMenu">☰ Menú del Panel</button><div class="lista" id="lista"></div></div>
     <div class="cuerpo">
       <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
       <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe>
-      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div>
+      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
       <div class="carga" id="carga" hidden>Cargando…</div>
     </div>
   </div>
@@ -134,7 +134,7 @@ function cambios(){try{var w=$('fr').contentWindow;return w&&w.cuantos?w.cuantos
 function modo(){return window.innerWidth<900&&vista==='grande'?'lateral':vista}
 function titulo(t){$('tit').textContent=t;}
 function panelAbrir(nombre,v){
-  if(v)vista=v;actual=nombre||'';enMenu=false;pintar();$('menu').hidden=true;$('ini').hidden=true;$('app').classList.add('ed');
+  if(v)vista=v;actual=nombre||'';enMenu=false;pintar();$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;$('app').classList.add('ed');
   var esPl=String(nombre).indexOf('PLANTILLA::')===0;
   $('tabs').hidden=esPl||window.innerWidth<900;$('cerrar').hidden=false;
   $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');
@@ -143,9 +143,9 @@ function panelAbrir(nombre,v){
   panelRpc('panelHtml',[modo(),nombre]).then(function(h){var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
   .catch(function(e){$('carga').hidden=true;aviso('No pude abrir: '+e.message)});
 }
-function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
+function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
 window.panelAbrir=panelAbrir;window.panelCerrar=panelCerrar;
-$('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden;panelCerrar();if(vol)abrirIni(false);};
+$('cerrar').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar en '+actual+'. ¿Cerrar igual y perderlos?'))return;var vol=actual||!$('menu').hidden;panelCerrar();if(vol)abrirApp();};
 function cambiarVista(v){if(vista===v||!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}panelAbrir(actual,v);}
 $('tFicha').onclick=function(){cambiarVista('lateral')};$('tGrande').onclick=function(){cambiarVista('grande')};
 function sinTilde(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
@@ -153,25 +153,25 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function pintar(){var q=sinTilde($('q').value),h='';AL.forEach(function(x){var n=Array.isArray(x)?x[0]:x,s=Array.isArray(x)?x[1]:'';if(q&&sinTilde(n+' '+s).indexOf(q)<0)return;h+='<div class="it'+(n===actual?' on':'')+'" data-n="'+esc(n)+'"><b>'+esc(n)+'</b>'+(s&&s!==n?'<span>'+esc(s)+'</span>':'')+'</div>';});$('lista').innerHTML=h||'<p style="color:#9fc3d6;padding:10px">Sin resultados.</p>';}
 $('lista').addEventListener('click',function(e){var it=e.target.closest('.it');if(!it)return;if(actual&&actual!==it.dataset.n&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de pasar a otro alumno.');return;}panelAbrir(it.dataset.n,'lateral');});
 $('q').addEventListener('input',pintar);
-$('recargar').title='Actualizar';$('recargar').onclick=function(){cargarLista();if(actual&&!cambios())panelAbrir(actual);};
+$('recargar').title='Actualizar';$('recargar').onclick=function(){if(!$('fa').hidden){abrirApp(true);return;}cargarLista();if(actual&&!cambios())panelAbrir(actual);};
 function pintarMenu(){var g={},orden=[];MENU.forEach(function(x){if(!g[x.g]){g[x.g]=[];orden.push(x.g);}g[x.g].push(x);});
   var h='<h2>☰ Menú del Panel</h2><p style="color:#9fc3d6;font-size:13px;margin:-6px 0 6px">Lo mismo que el menú 🏋️ Panel de Sheets. Las ventanas se abren acá, encima.</p>';
   orden.forEach(function(k){h+='<h3>'+esc(k)+'</h3><div class="g">'+g[k].map(function(x){return '<button data-f="'+esc(x.f)+'">'+esc(x.l)+'</button>';}).join('')+'</div>';});
   $('menu').innerHTML=h;}
 $('bMenu').onclick=function(){if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de abrir el menú.');return;}
-  if(actual)panelCerrar();enMenu=true;$('app').classList.add('ed');$('ini').hidden=true;$('menu').hidden=false;$('vacio').hidden=true;$('cerrar').hidden=false;titulo('Menú del Panel');};
+  if(actual)panelCerrar();enMenu=true;$('app').classList.add('ed');$('ini').hidden=true;$('fa').hidden=true;$('menu').hidden=false;$('vacio').hidden=true;$('cerrar').hidden=false;titulo('Menú del Panel');};
 $('menu').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;b.disabled=true;$('carga').hidden=false;
   panelRpc(b.dataset.f,[]).then(function(r){if(typeof r==='string'&&r){aviso(r);return;}if(!(ULT.msgs||[]).length&&!(ULT.dlg||[]).length)avisoHoja('✅ Listo. Esto se ve en una hoja del Panel.');}).catch(function(x){aviso(x.message);}).finally(function(){b.disabled=false;$('carga').hidden=true;});});
 // ---- v3: barra lateral que se esconde
-function ladoAplicar(){var o=false;try{o=localStorage.getItem('panelLado')==='0'}catch(e){}var ch=window.innerWidth<900;$('app').classList.toggle('sinLado',o&&!ch);$('bLado').textContent=o?'⇥':'⇤';$('bLado').hidden=ch;}
-$('bLado').onclick=function(){var o=!$('app').classList.contains('sinLado');try{localStorage.setItem('panelLado',o?'0':'1')}catch(e){}ladoAplicar();};
+function ladoAplicar(){var o=false;try{o=localStorage.getItem('panelLado')==='0'}catch(e){}var ch=window.innerWidth<900;$('app').classList.toggle('sinLado',o&&!ch);$('bLado').textContent=ch?'☰':(o?'⇥':'⇤');}
+$('bLado').onclick=function(){if(window.innerWidth<900){$('app').classList.toggle('ed');return;}var o=!$('app').classList.contains('sinLado');try{localStorage.setItem('panelLado',o?'0':'1')}catch(e){}ladoAplicar();};
 window.addEventListener('resize',ladoAplicar);
 // ---- v3: 🏠 Inicio (lo mismo que la hoja INICIO)
 var INI=null,FIL='',QI='';
 function secClave(t){return String(t).replace(/\s*\(\d+\)\s*$/,'').split(' · ')[0];}
 function abrirIni(rehacer){
   if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de ir al Inicio.');return;}
-  if(actual)panelCerrar();enMenu=true;$('menu').hidden=true;$('app').classList.add('ed');$('ini').hidden=false;$('vacio').hidden=true;$('cerrar').hidden=true;titulo('Inicio');
+  if(actual)panelCerrar();enMenu=true;$('menu').hidden=true;$('app').classList.add('ed');$('fa').hidden=true;$('ini').hidden=false;$('vacio').hidden=true;$('cerrar').hidden=true;titulo('Tabla de alumnos');
   if(INI&&!rehacer)pintarIni();
   $('carga').textContent=rehacer?'Rearmando el Inicio… (unos segundos)':'Cargando el Inicio…';$('carga').hidden=false;
   panelRpc('panelInicio',[!!rehacer]).then(function(r){INI=r;pintarIni();}).catch(function(e){aviso('No pude cargar el Inicio: '+e.message)})
@@ -212,6 +212,19 @@ $('ini').addEventListener('click',function(e){
     panelRpc(a.dataset.f,[]).then(function(r){if(typeof r==='string'&&r)aviso(r);}).catch(function(x){aviso(x.message)}).finally(function(){a.disabled=false;$('carga').hidden=true;});}
 });
 $('bIni').onclick=function(){abrirIni(false)};
+
+// ---- v4: 🏠 Inicio = el mismo panel del entrenador de la app (filtros, orden, novedades, Hoy, alta, aviso a todos)
+var APP_OK=false;
+function abrirApp(rehacer){
+  if(actual&&cambios()){aviso('Guardá o descartá los cambios de '+actual+' antes de ir al Inicio.');return;}
+  if(actual)panelCerrar();enMenu=true;$('menu').hidden=true;$('ini').hidden=true;$('app').classList.add('ed');$('vacio').hidden=true;$('cerrar').hidden=true;titulo('Inicio');$('fa').hidden=false;
+  if(APP_OK&&!rehacer)return;
+  try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
+  $('carga').textContent='Cargando tu panel…';$('carga').hidden=false;
+  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h);APP_OK=true;})
+  .catch(function(e){$('carga').hidden=true;$('carga').textContent='Cargando…';aviso('No pude abrir el panel: '+e.message);abrirIni(false);});
+}
+$('bApp').onclick=function(){abrirApp(false)};
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
 $('salir').onclick=function(){if(cambios()&&!confirm('Tenés cambios sin guardar. ¿Salir igual?'))return;salir('')};
@@ -221,7 +234,7 @@ $('entrar').onclick=function(){
   AUTH={e:e,p:p};$('entrar').disabled=true;$('entrar').textContent='Entrando…';
   panelRpc('panelHola',[]).then(function(r){guardar(AUTH);iniciar(r);}).catch(function(x){$('lerr').textContent=x.message;AUTH=null;}).finally(function(){$('entrar').disabled=false;$('entrar').textContent='Entrar';});
 };
-function iniciar(r){if(r&&r.url)URLSH=r.url;else panelRpc('panelHola',[]).then(function(x){URLSH=x&&x.url||''}).catch(function(){});$('vLogin').hidden=true;$('vApp').hidden=false;pintarMenu();cargarLista();ladoAplicar();abrirIni(false);}
+function iniciar(r){if(r&&r.url)URLSH=r.url;else panelRpc('panelHola',[]).then(function(x){URLSH=x&&x.url||''}).catch(function(){});$('vLogin').hidden=true;$('vApp').hidden=false;pintarMenu();cargarLista();ladoAplicar();abrirApp();}
 window.addEventListener('beforeunload',function(ev){if(cambios()){ev.preventDefault();ev.returnValue='';}});
 (function(){var m=location.search.match(/[?&]e=([A-Za-z0-9]+)/);AUTH=leer();if(AUTH){iniciar();return;}if(m)$('lk').value=m[1];$('vLogin').hidden=false;})();
 </script>
