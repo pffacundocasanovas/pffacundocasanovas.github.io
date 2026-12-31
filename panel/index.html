@@ -241,7 +241,7 @@ function panelAbrir(nombre,v){
   planVista(nombre,esPl);$('fn').hidden=true;
   if(vista==='lateral'&&!esPl&&fnOn()){$('fr').hidden=true;$('fr').srcdoc='';$('fn').hidden=false;$('vacio').hidden=true;fnCargar(nombre);return;}
   $('carga').hidden=false;
-  var pedido=nombre+'|'+vista;panelRpc('panelHtml',[modo(),nombre]).then(function(h){if(!$('fn').hidden||actual+'|'+vista!==pedido)return;var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
+  var pedido=nombre+'|'+vista;panelRpc('panelHtml',[modo(),nombre]).then(function(h){if(!$('fn').hidden||actual+'|'+vista!==pedido){if(!$('fn').hidden)$('carga').hidden=true;return;}var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
   .catch(function(e){$('carga').hidden=true;aviso('No pude abrir: '+e.message)});
 }
 function panelCerrar(){enMenu=false;$('app').classList.remove('ed');$('tabs').hidden=true;$('cerrar').hidden=true;$('menu').hidden=true;$('ini').hidden=true;$('fa').hidden=true;ocultarVistas();pvCerrar();$('fn').hidden=true;FNN='';$('fr').hidden=true;$('fr').srcdoc='';$('vacio').hidden=false;actual='';titulo('Panel del entrenador');pintar();}
