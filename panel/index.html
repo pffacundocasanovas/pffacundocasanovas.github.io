@@ -251,6 +251,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fsug{position:fixed;z-index:45;background:#fff;border:1px solid #19a9d8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-wrap:wrap;gap:3px;max-width:340px;max-height:220px;overflow:auto}
 .fsug button{font:inherit;font-size:12px;font-weight:600;color:#1F2D3D;background:#EEF6FA;border:0;border-radius:7px;padding:5px 8px;cursor:pointer}.fsug button:hover{background:#19a9d8;color:#fff}.fsug .fsx{background:#F4F4F4;color:#7A8794}
 .fant{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:12px}
+.fext{margin:12px 0}.fxh{border-collapse:collapse;font-size:12.5px;font-family:Arial,Helvetica,sans-serif;table-layout:fixed}.fxh td{border:1px solid #E3E8ED;padding:4px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}.fxh tr.fxv td{height:8px;border:0;padding:0}
 .frm{margin:12px 0}.frmt{padding:10px 12px 6px;font-size:13px}.fant-sc{overflow-x:auto}.frm2 td,.frm2 th{text-align:center;white-space:nowrap}.frm2 td:first-child,.frm2 th:first-child,.frm2 td:nth-child(3){text-align:left}.frmn{margin:0;padding:10px 12px;font-size:13px;background:#FFF6E0;color:#6B3A00}
 .frs{border-collapse:collapse;font-size:12.5px;width:100%;font-family:Arial,Helvetica,sans-serif}.frs th,.frs td{border:1px solid #DDE4EA;padding:6px 8px;text-align:left;vertical-align:top}
 .frs thead th{background:#A4C2F4;font-size:12px}.frs tr.frsS td{background:#EEF2F5;font-weight:800;font-size:12px;color:#516170}.frs td small{display:block}
@@ -752,6 +753,7 @@ function fnPintar(){
   }
   h+=fnRmHtml();
   h+=fnPlanHtml(P,i);
+  h+=fnExtHtml();
   h+=fnAntHtml();
   h+='</div>';
   var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;if(FNEDIT)fnEdBar();fnAutoEd();
@@ -860,6 +862,7 @@ $('fn').addEventListener('click',function(e){var rb=e.target.closest('[data-red]
     cargando('Guardando la plantilla…');panelRpc('guardarPlanComoPlantilla',[n,nom.trim(),asig]).then(function(cl){aviso('✅ Plantilla guardada: '+cl+'.');PLS=null;fnCargar(n,true);}).catch(function(x){aviso(x.message)}).finally(listo);return;}
   if(f==='accionPlan')FNTRAS=(FN&&FN.id)||'x';
   if(f==='accionRM')FNRM=null;
+  if(f==='accionAcond'||f==='accionVel'){var q=fnPlanAct().Q;if(q&&q.id)delete FNEXT[q.id];FN&&FN.id&&delete FNEXT[FN.id];}
   fnAccion(f).catch(function(){});   // accionPlan, accionPago, accionAjustar, accionRM, accionSemanas, registroAlumno → abren su ventana acá
 });
 $('fn').addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('fnts'))ls('fnNotas',e.target.open?'1':'0');},true);
@@ -1116,6 +1119,35 @@ function fnRmHtml(){var n=FNN,ab=ls('fnRmOpen')==='1',D=FNRM&&FNRM.n===n&&FNRM.d
   if(falta)h+='<p class="frmn">⚠ El plan nuevo tiene RM vacías y ya tengo su última RM. Tocá <b>🧮 Recalcular o ajustar</b>: viene con "pasar al plan" marcado, así la llevás tal cual o con un ajuste en %.</p>';
   return h+'</section>';}
 $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-rmpl]');if(!t)return;e.stopPropagation();ls('fnRmOpen',ls('fnRmOpen')==='1'?'0':'1');fnPintar();},true);
+
+// ===== v17: acondicionamiento y velocidad del plan que estás mirando (las hojas tal cual, solo para mirar)
+var FNEXT={},FNEXTV=ls('fnExtV')||'';
+function fnExtCargar(n,id){FNEXT[id]={};panelRpc('panelExtras',[n,id]).then(function(d){FNEXT[id]={d:d};if(FNN===n)fnPintar();}).catch(function(e){FNEXT[id]={err:e.message};if(FNN===n)fnPintar();});}
+function fnHojaHtml(H){var R=H.d.length,C=H.d[0]?H.d[0].length:0,tap={},span={};
+  H.m.forEach(function(m){span[m[0]+','+m[1]]=[m[2],m[3]];for(var a=0;a<m[2];a++)for(var b=0;b<m[3];b++)if(a||b)tap[(m[0]+a)+','+(m[1]+b)]=1;});
+  var h='<div class="fant-sc"><table class="fxh"><colgroup>'+H.w.map(function(w){return '<col style="width:'+Math.max(40,Math.min(w,420))+'px">';}).join('')+'</colgroup><tbody>';
+  for(var r=0;r<R;r++){var vac=H.d[r].every(function(x){return !String(x).trim();});if(vac&&!H.m.some(function(m){return r>=m[0]&&r<m[0]+m[2];})){h+='<tr class="fxv"><td colspan="'+C+'"></td></tr>';continue;}
+    h+='<tr>';for(var c=0;c<C;c++){var k=r+','+c;if(tap[k])continue;var sp=span[k],bg=H.bg[r][c],fc=H.fc[r][c],t=H.d[r][c],u=H.l[k];
+      var st=(bg&&bg!=='#ffffff'?'background:'+bg+';':'')+(fc&&fc!=='#000000'?'color:'+fc+';':'')+(H.b[r][c]?'font-weight:700;':'');
+      var tx=t==='TRUE'?'☑':t==='FALSE'?'☐':esc(t);
+      h+='<td'+(sp?(sp[0]>1?' rowspan="'+sp[0]+'"':'')+(sp[1]>1?' colspan="'+sp[1]+'"':''):'')+(st?' style="'+st+'"':'')+'>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+tx+'</a>':tx)+'</td>';}
+    h+='</tr>';}
+  return h+'</tbody></table></div>';}
+function fnExtHtml(){var A=fnPlanAct(),Q=A.Q,n=FNN;if(!Q||!Q.id||Q.err||Q.nada)return '';var id=Q.id,X=FNEXT[id],ab=ls('fnExtOpen')!=='0';
+  var h='<section class="fant fext"><div class="fplh"><b>🫀 Acondicionamiento y ⚡ Velocidad</b><span class="fnmu" style="margin:0">de '+esc(Q.titulo||'este plan')+' · solo para mirar</span><span style="flex:1"></span>';
+  if(X&&X.d&&X.d.hojas.length){var hs=X.d.hojas,v=hs.some(function(x){return x.hoja===FNEXTV;})?FNEXTV:hs[0].hoja;
+    h+='<span class="fsw">'+(hs.length>1?hs.map(function(x){return '<button data-extv="'+esc(x.hoja)+'"'+(x.hoja===v?' class="on"':'')+'>'+esc(x.hoja)+'</button>';}).join(''):'')+'</span>';
+    var H=hs.filter(function(x){return x.hoja===v;})[0];h+='<a class="fb2" href="'+esc(X.d.url+'#gid='+H.gid)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>';}
+  h+='<button class="fb2" data-extpl>'+(ab?'▴ Ocultar':'▾ Mostrar')+'</button></div>';
+  if(!ab)return h+'</section>';
+  if(!X){fnExtCargar(n,id);return h+'<p class="fnmu" style="padding:12px">Buscando acondicionamiento y velocidad en el plan…</p></section>';}
+  if(X.err)return h+'<p class="fnerr" style="padding:12px">'+esc(X.err)+'</p></section>';
+  if(!X.d)return h+'<p class="fnmu" style="padding:12px">Buscando acondicionamiento y velocidad en el plan…</p></section>';
+  if(!X.d.hojas.length)return h+'<p class="fnmu" style="padding:12px">Este plan no tiene acondicionamiento ni velocidad. Los podés sumar desde Acciones: ⏱️ Acondicionamiento o ⚡ Velocidad.</p></section>';
+  return h+fnHojaHtml(H)+'</section>';}
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-extpl],[data-extv]');if(!t)return;e.stopPropagation();
+  if(t.dataset.extpl!==undefined){ls('fnExtOpen',ls('fnExtOpen')==='0'?'1':'0');fnPintar();return;}
+  FNEXTV=t.dataset.extv;ls('fnExtV',FNEXTV);fnPintar();},true);
 function fnAntHtml(){var n=FNN,h='<section class="fant"><div class="fplh"><b>📚 Planes anteriores</b><span class="fnmu" style="margin:0">Para decidir el plan nuevo con contexto: qué hizo en cada ejercicio y cuánto levantó.</span><span style="flex:1"></span>';
   if(!FNANT||FNANT.n!==n)return h+'<button class="fb2 fbok" data-antld>📚 Ver los planes anteriores</button></div></section>';
   var abierto=ls('fnAntOpen')!=='0',tg='<button class="fb2" data-antpl>'+(abierto?'▴ Ocultar':'▾ Mostrar')+'</button>';
