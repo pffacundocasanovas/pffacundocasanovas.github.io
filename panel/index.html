@@ -175,7 +175,7 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .fsw button.on{background:#031926;color:#fff;border-color:#031926}
 .fsc{overflow-x:auto}
 .fst{border-collapse:collapse;font-size:12.5px;table-layout:fixed;width:max-content;font-family:Arial,Helvetica,sans-serif}
-.fst td,.fst th{width:34px;overflow:hidden;text-overflow:ellipsis;padding:3px 2px;font-size:12px}.fst .wF{width:54px}.fst .wR{width:42px}.fst .c0{width:26px!important}.fst .c1{width:190px!important;padding-left:5px;white-space:nowrap!important}.fst .cf{width:24px!important;font-size:10px}
+.fst td,.fst th{width:34px;overflow:hidden;text-overflow:ellipsis;padding:3px 2px;font-size:12px}.fst .wF{width:64px}.fst .wR{width:42px}.fst .c0{width:26px!important}.fst .c1{width:190px!important;padding-left:5px;white-space:nowrap!important}.fst .cf{width:24px!important;font-size:10px}
 .fst .st{position:sticky;z-index:1;background:#fff}.fst .c0.st{left:0}.fst .c1.st{left:26px}.fst .cf.st{left:216px;box-shadow:2px 0 0 #6D8FC7}
 .fst thead .st,.fst tr.sh .st{background:#A4C2F4}.fst tr.sh th{background:#A4C2F4;font-size:11.5px}.fst tr.sh th.w0{background:#8FB1EE}.fst tr.sh th.w1{background:#B4CBF3}.fst tr.sh th.cur{background:#F5D76E}
 .fst tr.sh th.c1{font-size:12.5px;text-align:left}.fst tbody tr.sh th{border-top:3px solid #6D8FC7}
@@ -226,6 +226,8 @@ body.conTnav .app{height:calc(100% - 102px)}
 .sdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}.sdg small{color:#7A8794;font-size:11px;font-weight:700}.sdg p{margin:1px 0 6px;font-size:13px;white-space:pre-wrap}
 @media (max-width:900px){.sbd{grid-template-columns:1fr}}
 
+.sb.sx{color:#8a3a30;border-color:#E3B4AE}.sc.nueva{border-left:4px solid #E8643C}
+.fst td.hk{white-space:normal;line-height:1.15}.fst .kgp{display:block;font-size:10px;color:#0b4f7a;font-weight:700}.fst .kgu{display:block;font-size:10px;color:#1d7a55;font-weight:800}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -725,6 +727,9 @@ function fnPintar(){
 // ---- el plan, dibujado como la planilla, solo las tablas de las sesiones
 function fnProg(i){var g=i.enCurso?(FNCUR&&FNCUR.prog):i.prog;return g||null;}
 function fnSesTxt(o,g){if(!o)return '';var sn=(g.ses&&g.ses[o.s])||('Sesión '+(o.s+1));return 'Semana '+o.w+' · '+sn;}
+function fnKg(G,si,e,wi,v){if(!G)return '';var out='',u=(G.usado||{})[(wi+1)+'|'+si+'|'+e.cod];
+  if(/%/.test(v)){var fm=(G.fam||{})[si+'|'+e.cod],f=fm&&(G.f100||{})[fm];if(f){var ps=(String(v).match(/\d+(?:[.,]\d+)?/g)||[]).map(function(x){return Number(x.replace(',','.'))}).filter(function(x){return x>=30&&x<=105});if(ps.length)out+='<small class="kgp">≈'+ps.map(function(x){return Math.round(f*x/100)}).join('/')+'kg</small>';}}
+  if(u&&u.length)out+='<small class="kgu">✓'+esc(u.join('/'))+'</small>';return out;}
 function fnAnc(hd){return /^(Foco|Carga|Kg|Peso|Tempo|Obs)/i.test(hd)?' wF':/^(Rep|RIR|RPE|Desc|Pausa)/i.test(hd)?' wR':'';}
 function fnPlanHtml(P,i){
   var hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:P,h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+(Q&&Q.titulo?' · '+esc(Q.titulo):'')+'</b>';
@@ -753,7 +758,7 @@ function fnPlanHtml(P,i){
     s.ej.forEach(function(e){var si0=si;
       if(e.texto){h+='<tr class="tx"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" colspan="1">'+esc(e.nom)+'</td><td class="cf st"></td><td colspan="'+(tot+(hayNota?1:0))+'"></td></tr>';return;}
       h+='<tr><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" title="'+esc(e.nom)+'">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf st">'+(e.film?'📷':'')+'</td>'
-        +W.map(function(w,wi){return w.map(function(x,xi){var v=(e.v[wi]||[])[xi];v=v==null?'':v;var nt=/^Rep/i.test(x.h)&&NK[(wi+1)+'|'+si+'|'+e.cod];return '<td title="'+esc(nt?'📝 '+nt.t:v)+'" class="'+cls(wi,xi,x.h)+(nt?' hn':'')+'">'+esc(v)+(nt?'<i class="nmk">📝</i>':'')+'</td>'}).join('')}).join('')
+        +W.map(function(w,wi){return w.map(function(x,xi){var v=(e.v[wi]||[])[xi];v=v==null?'':v;var nt=/^Rep/i.test(x.h)&&NK[(wi+1)+'|'+si+'|'+e.cod],kk=/^(Carga|Kg)/i.test(x.h)?fnKg(GN,si,e,wi,v):'';return '<td title="'+esc(nt?'📝 '+nt.t:(kk?v+' · '+kk.replace(/<[^>]+>/g,' '):v))+'" class="'+cls(wi,xi,x.h)+(nt?' hn':'')+(kk?' hk':'')+'">'+esc(v)+kk+(nt?'<i class="nmk">📝</i>':'')+'</td>'}).join('')}).join('')
         +(hayNota?'<td class="cn">'+esc(e.nota||'')+'</td>':'')+'</tr>';
     });
   });
@@ -825,14 +830,14 @@ var SOL=null,SOLV=-1,SOLCER=false;
 var SOLCOL=[['Nueva','🆕 Nuevas','Escribile y mandale los datos de pago'],['Contactada','💳 Datos de pago enviados','Esperando que pague la seña o el total'],['Pagó','✅ Pagaron','Mandale el link de la agenda'],['Videollamada','📅 Videollamada','Después de la llamada, dale el alta']];
 function abrirSol(forzar){if(!abrirVista('sol','Solicitudes'))return;if(SOL&&!forzar){pintarSol();return;}cargando('Cargando las solicitudes…');
   panelRpc('panelSolLista',[]).then(function(r){SOL=r;pintarSol();solBadge();}).catch(function(e){aviso('No pude cargar las solicitudes: '+e.message)}).finally(listo);}
-function solBadge(){var n=SOL?SOL.L.filter(function(x){return x.e==='Nueva'}).length:0;document.querySelectorAll('.nav button[data-v="sol"]').forEach(function(b){b.innerHTML='📝 Solicitudes'+(n?' <b class="nb">'+n+'</b>':'');});}
+function solBadge(){var n=SOL?SOL.L.filter(function(x){return x.e==='Nueva'&&!x.vista}).length:0;document.querySelectorAll('.nav button[data-v="sol"]').forEach(function(b){b.innerHTML='📝 Solicitudes'+(n?' <b class="nb">'+n+'</b>':'');});}
 function solCard(x){var i=SOL.L.indexOf(x),dd=x.dias==null?'':x.dias===0?'hoy':x.dias===1?'ayer':'hace '+x.dias+' días',viejo=x.e!=='Empezó'&&x.e!=='No avanzó'&&x.e!=='Histórico'&&x.dias>2;
   var b='';
-  if(x.e==='Nueva')b=(x.wa?'<a class="sb" href="'+esc(x.wa)+'" target="_blank" rel="noopener">💬 Escribir</a>':'')+(x.waPago?'<a class="sb sp" data-spago="'+i+'" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Mandar datos de pago</a>':'');
-  else if(x.e==='Contactada')b=(x.waPago?'<a class="sb" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Reenviar datos</a>':'')+'<button class="sb sp" data-sest="'+i+'|Pagó">✅ Pagó</button>';
+  if(x.e==='Nueva')b=(x.vista?'':'<button class="sb" data-svis="'+i+'">👁 Ya la vi</button>')+(x.wa?'<a class="sb" href="'+esc(x.wa)+'" target="_blank" rel="noopener">💬 Escribir</a>':'')+(x.waPago?'<a class="sb sp" data-spago="'+i+'" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Mandar datos de pago</a>':'')+'<button class="sb sx" data-sign="'+i+'">🗑 Ignorar</button>';
+  else if(x.e==='Contactada')b=(x.waPago?'<a class="sb" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Reenviar datos</a>':'')+'<button class="sb sp" data-sest="'+i+'|Pagó">✅ Pagó</button><button class="sb sx" data-sign="'+i+'">🗑 No avanzó</button>';
   else if(x.e==='Pagó')b=x.waAgenda?'<a class="sb sp" data-sagen="'+i+'" href="'+esc(x.waAgenda)+'" target="_blank" rel="noopener">📅 Mandar link de agenda</a>':'<span class="smu">Sin WhatsApp cargado</span>';
   else if(x.e==='Videollamada')b='<button class="sb sp" data-salta="'+i+'">➕ Dar de alta</button>'+(x.waAgenda?'<a class="sb" href="'+esc(x.waAgenda)+'" target="_blank" rel="noopener">📅 Reenviar agenda</a>':'');
-  return '<div class="sc'+(SOLV===i?' on':'')+'" data-sv="'+i+'"><div class="sch"><b>'+esc(x.n)+'</b>'+(dd?'<small class="'+(viejo?'rojo':'')+'">'+dd+'</small>':'')+'</div>'
+  return '<div class="sc'+(SOLV===i?' on':'')+(x.e==='Nueva'&&!x.vista?' nueva':'')+'" data-sv="'+i+'"><div class="sch"><b>'+esc(x.n)+'</b>'+(x.e==='Nueva'&&!x.vista?'<span class="nb">nueva</span>':'')+(dd?'<small class="'+(viejo?'rojo':'')+'">'+dd+'</small>':'')+'</div>'
     +'<small class="smu">'+[x.ob,x.pais||x.ciudad,x.edad?x.edad+' años':'',x.o].filter(String).map(esc).join(' · ')+'</small>'
     +(x.parq==='Revisar'?'<small class="rojo">⚠ Revisar riesgo cardíaco (PAR-Q)</small>':'')+(x.notas?'<small class="snt">📝 '+esc(x.notas)+'</small>':'')
     +(b?'<div class="sbs">'+b+'</div>':'')+'</div>';}
@@ -857,7 +862,9 @@ function solDet(){var x=SOL.L[SOLV];if(!x)return;var d=$('sdet');d.innerHTML='<d
     c.forEach(function(k,i){if(skip[i]||!String(v[i]||'').trim())return;h+='<div><small>'+esc(k)+'</small><p>'+esc(v[i])+'</p></div>';});
     d.innerHTML=h+'</div></div>';d.scrollIntoView({behavior:'smooth',block:'nearest'});}).catch(function(e){d.innerHTML='<p class="rojo">'+esc(e.message)+'</p>'});}
 function solSet(i,est){var x=SOL.L[i];cargando('Guardando…');return panelRpc('panelSolEstado',[x.r,x.n,est]).then(function(r){SOL=r;SOLV=SOL.L.findIndex(function(y){return y.r===x.r});pintarSol();solBadge();}).catch(function(e){aviso(e.message);pintarSol();}).finally(listo);}
-$('sol').addEventListener('click',function(e){var t=e.target.closest('[data-sre],[data-scp],[data-spago],[data-sagen],[data-sest],[data-salta],[data-scl],[data-sv]');if(!t)return;
+$('sol').addEventListener('click',function(e){var t=e.target.closest('[data-sre],[data-scp],[data-spago],[data-sagen],[data-sest],[data-salta],[data-scl],[data-svis],[data-sign],[data-sv]');if(!t)return;
+  if(t.dataset.svis!==undefined){var xv=SOL.L[+t.dataset.svis];cargando('Guardando…');panelRpc('panelSolVista',[xv.r,xv.n]).then(function(r){SOL=r;pintarSol();solBadge();}).catch(function(z){aviso(z.message)}).finally(listo);return;}
+  if(t.dataset.sign!==undefined){var xi=SOL.L[+t.dataset.sign];if(!confirm('¿Pasar la solicitud de '+xi.n+' a "No avanzó"?\n\nQueda guardada en Cerradas por si la querés recuperar.'))return;solSet(+t.dataset.sign,'No avanzó');return;}
   if(t.dataset.sre){SOLV=-1;abrirSol(true);return;}
   if(t.dataset.scp){try{navigator.clipboard.writeText(t.dataset.scp);aviso('✓ Copiado: '+t.dataset.scp);}catch(x){prompt('Copiá el link:',t.dataset.scp);}return;}
   if(t.dataset.spago!==undefined){var i=+t.dataset.spago;setTimeout(function(){solSet(i,'Contactada');},300);return;}   // abre WhatsApp y la pasa a "Datos de pago enviados"
