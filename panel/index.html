@@ -577,7 +577,7 @@ function pvCerrar(){$('pv').hidden=true;$('app').classList.remove('split','pvAnc
 function planVista(nombre,esPl){
   if(esPl||vista!=='lateral'||window.innerWidth<1100){pvCerrar();return;}
   if(PVN===nombre&&PVD){$('app').classList.add('split');$('pv').hidden=false;return;}
-  pvCerrar();PVN=nombre;$('app').classList.add('split');if(ls('pvAncho')==='1')$('app').classList.add('pvAncho');$('pv').hidden=false;$('pvSel').textContent='Cargando el plan…';
+  pvCerrar();PVN=nombre;$('app').classList.add('split');if(ls('pvAncho')==='1')$('app').classList.add('pvAncho');pvBtn();$('pv').hidden=false;$('pvSel').textContent='Cargando el plan…';
   panelRpc('panelPlanVer',[nombre]).then(function(d){if(PVN!==nombre)return;PVD=d;pvPintar();}).catch(function(e){$('pvSel').textContent='No pude abrir el plan: '+e.message;});
 }
 function pvPintar(){var d=PVD;if(!d||!d.vig){$('pvSel').textContent='No tiene plan vigente.';$('fpv').src='about:blank';$('pvAbr').hidden=true;return;}
@@ -586,7 +586,8 @@ function pvPintar(){var d=PVD;if(!d||!d.vig){$('pvSel').textContent='No tiene pl
   var u='https://docs.google.com/spreadsheets/d/'+x.id;$('pvAbr').href=u+'/edit#gid='+x.gid;$('pvAbr').hidden=false;
   $('fpv').src=u+'/preview?gid='+x.gid;}
 $('pvSel').addEventListener('click',function(e){var b=e.target.closest('button[data-pk]');if(!b)return;PVK=b.dataset.pk;ls('pvK',PVK);pvPintar();});
-$('pvAnc').onclick=function(){var a=!$('app').classList.contains('pvAncho');$('app').classList.toggle('pvAncho',a);ls('pvAncho',a?'1':'0');$('pvAnc').textContent=a?'⇥ Ficha':'⇤ Ancho';};
+function pvBtn(){var a=$('app').classList.contains('pvAncho');$('pvAnc').textContent=a?'⇥ Mostrar la ficha':'⇤ Ocultar la ficha';$('pvAnc').classList.toggle('on',a);}
+$('pvAnc').onclick=function(){var a=!$('app').classList.contains('pvAncho');$('app').classList.toggle('pvAncho',a);ls('pvAncho',a?'1':'0');pvBtn();};
 window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr').hidden){if(window.innerWidth<1100)pvCerrar();else if($('pv').hidden)planVista(actual,String(actual).indexOf('PLANTILLA::')===0);}});
 // ===================== v8: ✨ FICHA NUEVA (estilo app) =====================
 // Usa los mismos datos y las mismas funciones que la ficha clásica (editorCargar, marcarPagado, accionPlan, guardarDatosAlumno…).
