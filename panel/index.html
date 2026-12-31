@@ -158,6 +158,26 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .ff input,.ff select,.ff textarea{font:inherit;font-size:13px;color:#e8f1f6;background:#031926;border:1px solid #1d3a4c;border-radius:9px;padding:8px;box-sizing:border-box;width:100%}.ff input[name=votra]{margin-top:4px}
 .fgb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fgb .fb{margin:0}
 .top #tFN.on{background:#2a2245;border-color:#7c6bd6;color:#e3dbff}
+.fgrid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}.fgrid .fc{margin:0}
+@media (min-width:1100px){.fnw{max-width:none}.fgrid{grid-template-columns:1.1fr 1fr 1.25fr 1fr}.fgrid .fwide{grid-column:1/-1}.fga{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.fa{padding:9px 4px;font-size:11.5px}.fa i{font-size:17px}}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fg2 .fb,.fg3 .fb{margin:0;padding:9px 6px;font-size:12.5px}
+.fhis{margin-top:8px}.fhis summary{font-size:12.5px;color:#5fd0f5}
+.fpl{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:4px}
+.fplh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#EEF2F5;border-bottom:1px solid #DDE4EA;font-size:13.5px}
+.fplh .fnmu{color:#7A8794}.fsw{display:flex;gap:4px}.fsw button,.fb2{font:inherit;font-size:12px;font-weight:700;border:1px solid #C9D6DF;background:#fff;color:#1F2D3D;border-radius:8px;padding:5px 9px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.fsw button.on{background:#031926;color:#fff;border-color:#031926}
+.fsc{overflow-x:auto;border-bottom:6px solid #EEF2F5}
+.fst{border-collapse:collapse;font-size:12.5px;table-layout:fixed;width:max-content;font-family:Arial,Helvetica,sans-serif}
+.fst td,.fst th{width:40px;overflow:hidden;text-overflow:ellipsis;padding:4px 3px}.fst .wF{width:62px}.fst .wR{width:48px}.fst .c0{width:28px!important}.fst .c1{width:215px!important;padding-left:6px}.fst .cf{width:46px!important}.fst .cn{width:220px!important}.fst th.wk{width:auto}
+.fst th,.fst td{border:1px solid #CFD8E3;padding:4px 6px;text-align:center;white-space:nowrap}
+.fst thead th{background:#A4C2F4;font-weight:700;color:#1F2D3D}.fst thead th.c1{font-size:13px}
+.fst .c0{width:28px;background:#fff;font-weight:700}.fst .c1{text-align:left;min-width:230px;white-space:normal}.fst td.c1 a{color:#1155CC}
+.fst .cf{width:44px}.fst .cn{text-align:left;min-width:180px;white-space:normal;color:#5C4400;background:#FFF8E1}
+.fst td.w0{background:#A9C4F5}.fst td.w1{background:#C9DAF8}.fst th.w0{background:#8FB1EE}.fst th.w1{background:#B4CBF3}
+.fst .wb{border-left:2px solid #6D8FC7}.fst th.wk{font-size:12.5px}
+.fst td.cur{background:#FFF2B3}.fst th.cur{background:#F5D76E}
+.fst tr.tx td{background:#F4F7F9;text-align:left;font-style:italic;color:#516170}
+.fst tbody tr:hover td{filter:brightness(.96)}
 
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
@@ -238,8 +258,8 @@ function panelAbrir(nombre,v){
   $('tabs').hidden=esPl;$('cerrar').hidden=false;
   $('tFicha').classList.toggle('on',vista==='lateral');$('tGrande').classList.toggle('on',vista==='grande');$('tVer').classList.remove('on');$('tGrande').hidden=window.innerWidth<900;
   titulo(esPl?'Plantilla: '+nombre.slice(11):(nombre||'Panel del entrenador'));
-  planVista(nombre,esPl);$('fn').hidden=true;
-  if(vista==='lateral'&&!esPl&&fnOn()){$('fr').hidden=true;$('fr').srcdoc='';$('fn').hidden=false;$('vacio').hidden=true;fnCargar(nombre);return;}
+  var usaFn=vista==='lateral'&&!esPl&&fnOn();if(usaFn)pvCerrar();else planVista(nombre,esPl);$('fn').hidden=true;
+  if(usaFn){$('fr').hidden=true;$('fr').srcdoc='';$('fn').hidden=false;$('vacio').hidden=true;fnCargar(nombre);return;}
   $('carga').hidden=false;
   var pedido=nombre+'|'+vista;panelRpc('panelHtml',[modo(),nombre]).then(function(h){if(!$('fn').hidden||actual+'|'+vista!==pedido){if(!$('fn').hidden)$('carga').hidden=true;return;}var fr=$('fr');fr.onload=function(){$('carga').hidden=true};fr.srcdoc=conShim(h);fr.hidden=false;$('vacio').hidden=true;})
   .catch(function(e){$('carga').hidden=true;aviso('No pude abrir: '+e.message)});
@@ -593,59 +613,89 @@ window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr
 // Usa los mismos datos y las mismas funciones que la ficha clásica (editorCargar, marcarPagado, accionPlan, guardarDatosAlumno…).
 var FN=null,FNN='',FNED=false;
 function fnOn(){return ls('fichaNueva')==='1';}
-function fnCargar(nombre,silencio){FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
+function fnCargar(nombre,silencio){if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
   panelRpc('editorCargar',[nombre]).then(function(p){if(FNN!==nombre)return;FN=p;FNED=false;fnPintar();}).catch(function(e){if(FNN===nombre)$('fn').innerHTML='<div class="fnw"><p class="fnerr">No pude abrir la ficha: '+esc(e.message)+'</p></div>';});}
 function fnWa(n,t){return 'https://wa.me/'+(n||'')+(t?'?text='+encodeURIComponent(t):'');}
+var FNCUR=null,FNCURN='',FNPK=ls('pvK')||'curso';
 function fnPintar(){
   var P=FN||{},i=P.info||{},n=FNN,h='',pc=/Pagado/.test(i.pago)?'ok':/Vencido/.test(i.pago)?'mal':/Pendiente/.test(i.pago)?'ama':'gr';
   var sem=+i.semana||0,tot=+i.semanas||4,pct=sem>0?Math.min(100,Math.round(Math.min(sem,tot)*100/tot)):0;
   var planTxt=sem>0?(sem>tot?'Terminó':'Semana '+sem+' de '+tot):(i.inicioTxt?'Empieza el '+i.inicioTxt:'');
+  var pleg=ls('fnPleg')==='1';
   h+='<div class="fnw"><div class="fnhd"><div class="fnt"><h2>'+esc(n)+'</h2><div class="fnch">'
     +(i.modalidad==='Presencial'?'<span class="ch pr">Presencial</span>':'<span class="ch">Online</span>')
     +(i.estado&&i.estado!=='Activo'?'<span class="ch ama">'+esc(i.estado)+'</span>':'')
-    +(i.real?'<span class="ch ok">REAL · lo ve el alumno</span>':'<span class="ch gr">prueba</span>')+'</div></div>'
-    +'<button class="fnx" data-fn="volver" title="Volver a la ficha clásica">Ficha clásica</button></div>';
+    +(i.real?'<span class="ch ok">REAL · lo ve el alumno</span>':'<span class="ch gr">prueba</span>')
+    +'<span class="ch '+pc+'">💳 '+esc(i.pago||'—')+'</span>'+(planTxt?'<span class="ch">📋 '+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span>':'')+'</div></div>'
+    +'<button class="fnx" data-fn="pleg">'+(pleg?'▾ Mostrar la ficha':'▴ Achicar la ficha')+'</button><button class="fnx" data-fn="volver" title="Volver a la ficha clásica">Ficha clásica</button></div>';
+  if(i.bit&&i.bit.length&&!pleg)h+='<section class="fc fbit"><div class="fcl">📌 Tené en cuenta</div>'+i.bit.map(function(b){return '<p>'+esc(b)+'</p>'}).join('')+'</section>';
+  if(!pleg){
+  h+='<div class="fgrid">';
   // plan
   h+='<section class="fc"><div class="fcl">📋 Plan</div><b class="fbig">'+(P.url?'<a href="'+esc(P.url)+'" target="_blank" rel="noopener">'+esc(P.titulo||'Plan')+'</a>':esc(P.error||'Sin plan vigente'))+'</b>'
     +(P.plantilla?'<small class="fnmu">'+esc(P.plantilla)+'</small>':'')
     +(planTxt?'<div class="fpr"><div class="fbar"><i style="width:'+pct+'%"></i></div><span>'+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span></div>':'')
-    +(i.enCurso?'<p class="fcur">▶ Está haciendo <a href="'+esc(i.enCurso.u)+'" target="_blank" rel="noopener">'+esc(i.enCurso.n)+'</a>. El plan nuevo arranca el '+esc(i.inicioTxt)+'.</p>':'')
+    +(i.enCurso?'<p class="fcur">▶ Está haciendo <a href="'+esc(i.enCurso.u)+'" target="_blank" rel="noopener">'+esc(i.enCurso.n)+'</a>. El nuevo arranca el '+esc(i.inicioTxt)+'.</p>':'')
     +(i.sig?'<p class="fnmu">⏭ Le toca después: <b>'+esc(i.sig)+'</b></p>':'')
     +'<p class="fnmu">'+((i.compartido&&i.compartido.length)?'✅ Compartido con '+esc(i.compartido.join(', ')):'<span class="rojo2">⚠ No compartido</span> · <button class="fl" data-fn="compartir">🔗 Compartir ahora</button>')+'</p></section>';
-  // bitácora
-  if(i.bit&&i.bit.length)h+='<section class="fc fbit"><div class="fcl">📌 Tené en cuenta</div>'+i.bit.map(function(b){return '<p>'+esc(b)+'</p>'}).join('')+'</section>';
-  // pago
-  h+='<section class="fc"><div class="fcl">💳 Pago de '+esc(i.mes||'este mes')+'</div><div class="fpg"><span class="ch '+pc+' big">'+esc(i.pago||'—')+'</span><span class="fnmu">'+esc(i.precio||'sin precio')+(i.ventana?' · paga del '+esc(i.ventana):'')+(i.ajuste?' · ajuste '+esc(i.ajuste):'')+'</span></div>';
-  if(i.aviso)h+='<p class="fnmu" style="margin:-2px 0 8px">👁 Vio el aviso de pago en la app'+(i.aviso.n>1?' '+i.aviso.n+' veces (primera '+esc(i.aviso.p)+' · última '+esc(i.aviso.u)+')':' el '+esc(i.aviso.u))+'</p>';
-  else if(/Vencido/.test(i.pago))h+='<p class="fnmu" style="margin:-2px 0 8px">👁 Todavía no vio el aviso de pago vencido (no abrió la app desde que venció, o desde que instalaste la v138).</p>';
-  if(i.estado==='Activo')h+=/Pagado/.test(i.pago)?'<button class="fb fbw" data-fn="anularPago">↩️ Deshacer el pago de '+esc(i.mes)+'</button>':'<button class="fb fbp" data-fn="marcarPagado">✅ Marcar '+esc(i.mes)+' como pagado</button>';
-  h+='<button class="fb" data-fn="accionPago">💳 Registrar otro pago</button></section>';
-  // whatsapp
+  // pago + whatsapp
   var tp=P.url&&!P.esPlantilla?'Hola '+i.saludo+'! 💪 Ya tenés tu plan nuevo ('+(P.titulo||'')+')'+(i.inicioTxt?', arranca el '+i.inicioTxt:'')+': '+P.url+' . Cualquier duda me escribís.':'';
   var tq=/Vencido/.test(i.pago)?'Hola '+i.saludo+'! ¿Cómo estás? Te escribo porque el pago de '+i.mes+' venció'+(i.venceDia?' el '+i.venceDia:'')+'. Cuando puedas, avisame. ¡Gracias!':/Pendiente/.test(i.pago)?'Hola '+i.saludo+'! ¿Cómo estás? Te recuerdo que el pago de '+i.mes+' es'+(i.ventana?' del '+i.ventana:'')+'. ¡Gracias!':'';
-  h+='<section class="fc"><div class="fcl">💬 WhatsApp</div><div class="fg3">'
-    +(i.wsp?'<a class="fb fbg" href="'+esc(fnWa(i.wsp))+'" target="_blank" rel="noopener">💬 Abrir chat</a>':'<span class="fb fbd">Sin WhatsApp cargado</span>')
+  h+='<section class="fc"><div class="fcl">💳 Pago de '+esc(i.mes||'este mes')+'</div><div class="fpg"><span class="ch '+pc+' big">'+esc(i.pago||'—')+'</span><span class="fnmu">'+esc(i.precio||'sin precio')+(i.ventana?' · paga del '+esc(i.ventana):'')+(i.ajuste?' · ajuste '+esc(i.ajuste):'')+'</span></div>';
+  if(i.aviso)h+='<p class="fnmu" style="margin:-2px 0 6px">👁 Vio el aviso de pago'+(i.aviso.n>1?' '+i.aviso.n+' veces (última '+esc(i.aviso.u)+')':' el '+esc(i.aviso.u))+'</p>';
+  else if(/Vencido/.test(i.pago))h+='<p class="fnmu" style="margin:-2px 0 6px">👁 Todavía no vio el aviso de pago vencido.</p>';
+  h+='<div class="fg2">'+(i.estado==='Activo'?(/Pagado/.test(i.pago)?'<button class="fb fbw" data-fn="anularPago">↩️ Deshacer pago</button>':'<button class="fb fbp" data-fn="marcarPagado">✅ Marcar pagado</button>'):'')+'<button class="fb" data-fn="accionPago">💳 Otro pago</button></div>';
+  h+='<div class="fg3" style="margin-top:6px">'
+    +(i.wsp?'<a class="fb fbg" href="'+esc(fnWa(i.wsp))+'" target="_blank" rel="noopener">💬 Chat</a>':'<span class="fb fbd">Sin WhatsApp</span>')
     +(tp&&i.wsp?'<a class="fb" href="'+esc(fnWa(i.wsp,tp))+'" target="_blank" rel="noopener">📲 Enviar plan</a>':'<span class="fb fbd">📲 Enviar plan</span>')
-    +(tq&&i.wsp?'<a class="fb" href="'+esc(fnWa(i.wsp,tq))+'" target="_blank" rel="noopener">📲 Recordar pago</a>':'<span class="fb fbd">📲 Recordar pago<small>'+(/Pagado/.test(i.pago)?'ya pagó':'no corresponde')+'</small></span>')+'</div></section>';
+    +(tq&&i.wsp?'<a class="fb" href="'+esc(fnWa(i.wsp,tq))+'" target="_blank" rel="noopener">📲 Recordar pago</a>':'<span class="fb fbd">📲 Recordar pago</span>')+'</div></section>';
   // acciones
-  var A=[['accionPlan','📄','Plan nuevo'],['accionAjustar','🗓️','Cambiar fechas'],['accionRM','🧮','Calculadora de RM'],['grande','📋','Plan en grande'],['ver','📱','Como lo ve el alumno'],['carpeta','📁','Carpeta'],['accionSemanas','🗓️','Semanas del plan'],['imprimir','🖨️','Para imprimir (A4)'],['registroAlumno','📲','Hoja Registro'],['plantilla','💾','Guardar como plantilla']];
+  var A=[['accionPlan','📄','Plan nuevo'],['accionAjustar','🗓️','Cambiar fechas'],['accionRM','🧮','Calculadora RM'],['grande','📋','Plan en grande'],['ver','📱','Como lo ve'],['carpeta','📁','Carpeta'],['accionSemanas','🗓️','Semanas'],['imprimir','🖨️','Imprimir A4'],['registroAlumno','📲','Hoja Registro'],['plantilla','💾','Como plantilla']];
   h+='<section class="fc"><div class="fcl">⚡ Acciones</div><div class="fga">'+A.map(function(a){return a[0]==='carpeta'?(i.carpeta?'<a class="fa" href="'+esc(i.carpeta)+'" target="_blank" rel="noopener"><i>'+a[1]+'</i>'+a[2]+'</a>':''):'<button class="fa" data-fn="'+a[0]+'"><i>'+a[1]+'</i>'+a[2]+'</button>'}).join('')+'</div></section>';
   // datos
   var edad='';if(i.nac){var q=i.nac.split('-'),dn=new Date(+q[0],q[1]-1,+q[2]),ho=new Date();edad=ho.getFullYear()-dn.getFullYear()-((ho.getMonth()<dn.getMonth()||(ho.getMonth()==dn.getMonth()&&ho.getDate()<dn.getDate()))?1:0);edad=edad+' años · cumple el '+q[2]+'/'+q[1];}
   var rm=i.rm||{},rmT=[['Sentadilla',rm.rmSq],['Peso muerto',rm.rmDl],['Press banca',rm.rmBp]].filter(function(x){return x[1]}).map(function(x){return x[0]+' '+esc(x[1])}).join(' · ')+(rm.rmOtros?(rm.rmSq||rm.rmDl||rm.rmBp?' · ':'')+esc(rm.rmOtros):'');
   var fila=function(k,v){return v?'<div class="fd"><span>'+k+'</span><b>'+v+'</b></div>':''};
-  h+='<section class="fc"><div class="fcl">👤 Datos <button class="fl" data-fn="editar" style="float:right">'+(FNED?'Cerrar':'✏️ Editar')+'</button></div>';
-  if(FNED)h+=fnForm(i);
-  else h+=fila('Objetivo',esc(i.obj)+(i.objDet?' · '+esc(i.objDet):''))+fila('Frecuencia',esc(i.frec))+fila('Edad',edad)+fila('RM',rmT)+fila('WhatsApp',esc(i.wsp))+fila('Email',i.email?'<a href="mailto:'+esc(i.email)+'">'+esc(i.email)+'</a>':'')+(i.notas?'<div class="fnot">'+esc(i.notas)+'</div>':'');
-  h+='</section>';
-  // historial
   var hs=i.hist||{pagos:[],planes:[]};
-  h+='<details class="fc fhis"><summary>🕘 Historial: pagos y planes</summary><div class="fcl" style="margin-top:8px">Últimos pagos</div>'+(hs.pagos.length?hs.pagos.map(function(p){return '<div class="fd"><span>'+esc(p.mes)+'</span><b>'+esc(p.monto)+(p.fecha?' · '+esc(p.fecha):'')+'</b></div>'}).join(''):'<p class="fnmu">Sin pagos registrados</p>')
-    +'<div class="fcl" style="margin-top:10px">Planes en su carpeta</div>'+(hs.planes.length?hs.planes.map(function(p){return '<div class="fd"><a href="'+esc(p.u)+'" target="_blank" rel="noopener">'+esc(p.n)+'</a><b>'+esc(p.f)+'</b></div>'}).join(''):'<p class="fnmu">Sin planes</p>')
-    +(i.histUrl?'<p><a href="'+esc(i.histUrl)+'" target="_blank" rel="noopener">Planes anteriores (carpeta original)</a></p>':'')+'</details>';
+  h+='<section class="fc'+(FNED?' fwide':'')+'"><div class="fcl">👤 Datos <button class="fl" data-fn="editar" style="float:right">'+(FNED?'Cerrar':'✏️ Editar')+'</button></div>';
+  if(FNED)h+=fnForm(i);
+  else h+=fila('Objetivo',esc(i.obj)+(i.objDet?' · '+esc(i.objDet):''))+fila('Frecuencia',esc(i.frec))+fila('Edad',edad)+fila('RM',rmT)+fila('WhatsApp',esc(i.wsp))+fila('Email',i.email?'<a href="mailto:'+esc(i.email)+'">'+esc(i.email)+'</a>':'')+(i.notas?'<div class="fnot">'+esc(i.notas)+'</div>':'')
+    +'<details class="fhis"><summary>🕘 Historial: pagos y planes</summary>'+(hs.pagos.length?hs.pagos.map(function(p){return '<div class="fd"><span>'+esc(p.mes)+'</span><b>'+esc(p.monto)+(p.fecha?' · '+esc(p.fecha):'')+'</b></div>'}).join(''):'<p class="fnmu">Sin pagos registrados</p>')
+    +(hs.planes.length?hs.planes.map(function(p){return '<div class="fd"><a href="'+esc(p.u)+'" target="_blank" rel="noopener">'+esc(p.n)+'</a><b>'+esc(p.f)+'</b></div>'}).join(''):'')+(i.histUrl?'<p><a href="'+esc(i.histUrl)+'" target="_blank" rel="noopener">Planes anteriores (carpeta original)</a></p>':'')+'</details>';
+  h+='</section></div>';
+  }
+  h+=fnPlanHtml(P,i);
   h+='</div>';
   var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;
+  if(i.enCurso&&FNPK==='curso'&&FNCURN!==n){FNCURN=n;FNCUR=null;panelRpc('panelPlanCurso',[n]).then(function(c){if(FNN!==n)return;FNCUR=c||{nada:1};fnPintar();}).catch(function(e){FNCUR={err:e.message};if(FNN===n)fnPintar();});}
 }
+// ---- el plan, dibujado como la planilla, solo las tablas de las sesiones
+function fnAnc(hd){return /^(Foco|Carga|Kg|Peso|Tempo|Obs)/i.test(hd)?' wF':/^(Rep|RIR|RPE|Desc|Pausa)/i.test(hd)?' wR':'';}
+function fnPlanHtml(P,i){
+  var hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:P,h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+'</b>';
+  if(hayCur)h+='<span class="fsw"><button data-fpk="curso"'+(k==='curso'?' class="on"':'')+'>▶ El que está haciendo</button><button data-fpk="vig"'+(k==='vig'?' class="on"':'')+'>Nuevo (arranca el '+esc(i.inicioTxt)+')</button></span>';
+  var u=Q&&Q.url?Q.url:'';
+  h+='<span style="flex:1"></span><span class="fnmu" style="margin:0">Solo para mirar · para cambiar algo:</span><button class="fb2" data-fn="grande">📋 Editar en grande</button>'+(u?'<a class="fb2" href="'+esc(u)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>':'')+'</div>';
+  if(k==='curso'&&!FNCUR)return h+'<p class="fnmu" style="padding:16px">Cargando el plan que está haciendo…</p></section>';
+  if(Q&&Q.err)return h+'<p class="fnerr" style="padding:16px">No pude abrir ese plan: '+esc(Q.err)+'</p></section>';
+  if(!Q||!Q.sesiones||!Q.sesiones.length)return h+'<p class="fnmu" style="padding:16px">'+esc((Q&&Q.error)||'No hay sesiones para mostrar.')+'</p></section>';
+  var cur=k==='vig'&&!hayCur?(+i.semana||0)-1:-1;
+  Q.sesiones.forEach(function(s){
+    var W=s.semanas,hayNota=s.ej.some(function(e){return e.nota&&String(e.nota).trim()});
+    h+='<div class="fsc"><table class="fst"><thead><tr><th class="c0" rowspan="2"></th><th class="c1" rowspan="2">'+esc(s.nombre)+'</th><th class="cf" rowspan="2">Filmar</th>'
+      +W.map(function(w,wi){return '<th colspan="'+w.length+'" class="wk w'+(wi%2)+(wi===cur?' cur':'')+'">Semana '+(wi+1)+(wi===cur?' · ahora':'')+'</th>'}).join('')+(hayNota?'<th class="cn" rowspan="2">Aclaraciones</th>':'')+'</tr><tr>'
+      +W.map(function(w,wi){return w.map(function(x,xi){return '<th class="w'+(wi%2)+(wi===cur?' cur':'')+(xi===0?' wb':'')+fnAnc(x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+'</tr></thead><tbody>';
+    s.ej.forEach(function(e){
+      if(e.texto){h+='<tr class="tx"><td class="c0">'+esc(e.cod)+'</td><td colspan="'+(2+W.reduce(function(a,w){return a+w.length},0)+(hayNota?1:0))+'">'+esc(e.nom)+'</td></tr>';return;}
+      h+='<tr><td class="c0">'+esc(e.cod)+'</td><td class="c1">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf">'+(e.film?'📷':'')+'</td>'
+        +W.map(function(w,wi){return w.map(function(x,xi){var v=(e.v[wi]||[])[xi];return '<td title="'+esc(v==null?'':v)+'" class="w'+(wi%2)+(wi===cur?' cur':'')+(xi===0?' wb':'')+fnAnc(x.h)+'">'+esc(v==null?'':v)+'</td>'}).join('')}).join('')
+        +(hayNota?'<td class="cn">'+esc(e.nota||'')+'</td>':'')+'</tr>';
+    });
+    h+='</tbody></table></div>';
+  });
+  return h+'</section>';
+}
+
 function fnForm(i){var o=function(L,v){return L.map(function(m){return '<option'+(m==v?' selected':'')+'>'+esc(m)+'</option>'}).join('')};
   var vs=['1 al 10','10 al 20','20 al 30','25 al 5'],otra=i.ventana&&vs.indexOf(i.ventana)<0,objs=['','Salud','Estética / Fitness','Rendimiento deportivo','Powerbuilding'];if(i.obj&&objs.indexOf(i.obj)<0)objs.push(i.obj);var rm=i.rm||{};
   var c=function(l,x){return '<label class="ff"><span>'+l+'</span>'+x+'</label>'};
@@ -661,9 +711,10 @@ function fnForm(i){var o=function(L,v){return L.map(function(m){return '<option'
    +'<label class="ff full"><span>Notas</span><textarea name="notas" rows="3">'+esc(i.notas)+'</textarea></label>'
    +'<div class="full fgb"><button class="fb fbp">Guardar datos</button><button type="button" class="fb" data-fn="editar">Cancelar</button></div></form>';}
 function fnAccion(fn,arg){cargando('Trabajando…');return panelRpc(fn,[arg||FNN]).then(function(r){if(typeof r==='string'&&r)aviso(r);return r;}).catch(function(e){aviso(e.message);throw e;}).finally(listo);}
-$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
+$('fn').addEventListener('click',function(e){var pk=e.target.closest('[data-fpk]');if(pk){FNPK=pk.dataset.fpk;ls('pvK',FNPK);fnPintar();return;}var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
   if(f==='volver'){ls('fichaNueva','0');fnSync();panelAbrir(n,'lateral');return;}
   if(f==='editar'){FNED=!FNED;fnPintar();return;}
+  if(f==='pleg'){ls('fnPleg',ls('fnPleg')==='1'?'0':'1');fnPintar();return;}
   if(f==='grande'){panelAbrir(n,'grande');return;}
   if(f==='ver'){verAlumno();return;}
   if(f==='marcarPagado'||f==='anularPago'){if(f==='anularPago'&&!confirm('¿Borrar el pago de '+n+' de este mes? Va a volver a figurar como pendiente.'))return;
