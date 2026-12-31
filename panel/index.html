@@ -248,6 +248,8 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fmenu{position:fixed;z-index:50;background:#fff;border:1px solid #C9D6DF;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:5px;min-width:260px;max-width:92vw}
 .fmenu button{display:block;width:100%;text-align:left;font:inherit;font-size:13px;color:#1F2D3D;background:none;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}.fmenu button:hover{background:#EEF6FA}.fmenu button.pel{color:#B3261E}.fmenu hr{border:0;border-top:1px solid #EDF1F4;margin:4px 0}
 .fst th .eb{font-size:10.5px;font-weight:700;color:#1F2D3D}
+.fsug{position:fixed;z-index:45;background:#fff;border:1px solid #19a9d8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-wrap:wrap;gap:3px;max-width:340px;max-height:220px;overflow:auto}
+.fsug button{font:inherit;font-size:12px;font-weight:600;color:#1F2D3D;background:#EEF6FA;border:0;border-radius:7px;padding:5px 8px;cursor:pointer}.fsug button:hover{background:#19a9d8;color:#fff}.fsug .fsx{background:#F4F4F4;color:#7A8794}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -761,7 +763,7 @@ function fnEdFila(s,si,e,ei,hayNota,Q,cls){var W=s.semanas,ch=function(c){return
   var cc=s.exCol>1?ch(s.exCol-1):null,cv=cc?cc.val:e.cod;
   var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom)+'"><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
    +'<td class="cf st">'+(s.filmCol?'<button class="efl'+(fk?' chg':'')+'" data-efl="'+si+'|'+ei+'" title="Pedirle que se filme">'+(fv?'📷':'·')+'</button>':'')+'</td>';
-  h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false" data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
+  h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false"'+(/^Foco/i.test(x.h)?' data-foco="1"':'')+' data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
   if(hayNota){if(Q.notaCol){var o2=e.nota==null?'':String(e.nota),c2=ch(Q.notaCol);h+='<td class="cn'+(c2?' chg':'')+'" contenteditable="true" spellcheck="false" data-t="nota" data-r="'+e.r+'" data-c="'+Q.notaCol+'" data-o="'+esc(o2)+'">'+esc(c2?c2.val:o2)+'</td>';}else h+='<td class="cn"></td>';}
   return h+'</tr>';}
 function fnAutoEd(){if(!FNAUTO||!FN||FNEDIT)return;var A=fnPlanAct();if(!A.Q||!A.Q.sesiones)return;FNAUTO='';fnEdEntrar();}
@@ -1020,6 +1022,22 @@ function fnClipPegar(si,ei,conEj){var s=fnEdSes(si),e=s.ej[ei],n=0;
       if(m.v===o)delete FNCH[kk];else{FNCH[kk]={t:'v',r:e.r,c:col.c,val:m.v};n++;}});});
   if(conEj&&FNCLIP.nom&&FNCLIP.nom!==e.nom){FNCH[e.r+':'+s.exCol]={t:'ej',r:e.r,c:s.exCol,nombre:FNCLIP.nom,link:FNCLIP.link||''};n++;}
   fnPintar();aviso(n?'📥 Pegué en '+s.nombre+' · '+e.cod+' ('+n+' celdas). Revisalo y tocá Guardar.':'Ese ejercicio ya tenía exactamente esa dosificación.');}
+// v14: desplegable de focos (los más usados en este plan, en los métodos y los de siempre); se puede seguir escribiendo a mano
+var FOCOS0=['Carga','Técnica','Vel Máx','Máxima intención!','Pump','Descarga','Tempo','Pausa 1"','Pausa 2"','Freno','Empujar','Coordinar!','Ritmo!','Columna neutra','Sin rotar','Bajada 3"','Landing!','Sin peso','Más carga'];
+function fnFocos(){var cnt={},add=function(v,p){v=String(v||'').trim();if(!v||v==='-'||v.length>28)return;cnt[v]=(cnt[v]||0)+p;};
+  var Q=fnPlanAct().Q;(Q&&Q.sesiones||[]).forEach(function(s){s.semanas.forEach(function(w,wi){w.forEach(function(col,ci){if(!/^Foco/i.test(col.h))return;s.ej.forEach(function(e){add((e.v[wi]||[])[ci],3);});});});});
+  (FNMET||[]).forEach(function(x){(x[6]||[]).forEach(function(d){add(d[3],1);});});FOCOS0.forEach(function(f,i){add(f,2-i*0.05);});
+  return Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]||a.localeCompare(b,'es')});}
+function fnFocoCerrar(){var d=document.querySelector('.fsug');if(d)d.remove();}
+function fnFocoAbrir(td){fnFocoCerrar();var L=fnFocos(),q=sinTilde(td.textContent.trim()),f=L.filter(function(x){return !q||sinTilde(x).indexOf(q)>=0||td.dataset.full!=='0'});
+  var d=document.createElement('div');d.className='fsug';d.innerHTML=(f.length?f:L).slice(0,40).map(function(x){return '<button data-fv="'+esc(x)+'">'+esc(x)+'</button>'}).join('')+'<button data-fv="-" class="fsx">— (sin foco)</button>';
+  document.body.appendChild(d);var r=td.getBoundingClientRect();d.style.left=Math.min(r.left,innerWidth-d.offsetWidth-8)+'px';d.style.top=(r.bottom+d.offsetHeight>innerHeight-8?r.top-d.offsetHeight-2:r.bottom+2)+'px';
+  d.addEventListener('mousedown',function(e){var b=e.target.closest('[data-fv]');if(!b)return;e.preventDefault();td.textContent=b.dataset.fv;fnEdCel(td);fnFocoCerrar();
+    var tr=td.parentElement,idx=[].indexOf.call(tr.children,td),x=tr.nextElementSibling;while(x){var c=x.children[idx];if(c&&c.dataset&&c.dataset.r){c.focus();return;}x=x.nextElementSibling;}td.blur();});}
+$('fn').addEventListener('focusin',function(e){var td=e.target.closest('td[data-foco]');if(td){td.dataset.full='1';fnFocoAbrir(td);}else fnFocoCerrar();});
+$('fn').addEventListener('input',function(e){var td=e.target.closest('td[data-foco]');if(td){td.dataset.full='0';fnFocoAbrir(td);}});
+$('fn').addEventListener('focusout',function(e){if(e.target.closest('td[data-foco]'))setTimeout(function(){if(!document.activeElement||!document.activeElement.closest('td[data-foco]'))fnFocoCerrar();},150);});
+$('fn').addEventListener('scroll',fnFocoCerrar);
 function fnMenuSemana(btn,wi){var nW=Math.max.apply(null,fnPlanAct().Q.sesiones.map(function(s){return s.semanas.length})),it=[];
   for(var w=0;w<nW;w++)if(w!==wi)(function(w){it.push({t:'⧉ Copiar la semana '+(wi+1)+' → semana '+(w+1)+' (todo el plan)',f:function(){fnCopiar(wi,w)}})})(w);
   it.push(null);it.push({t:'⧉ Copiar la semana '+(wi+1)+' → todas las siguientes',f:function(){for(var w=wi+1;w<nW;w++)fnCopiar(wi,w)}});fnMenu(btn,it);}
