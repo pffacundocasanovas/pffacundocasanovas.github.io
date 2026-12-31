@@ -250,6 +250,11 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fst th .eb{font-size:10.5px;font-weight:700;color:#1F2D3D}
 .fsug{position:fixed;z-index:45;background:#fff;border:1px solid #19a9d8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-wrap:wrap;gap:3px;max-width:340px;max-height:220px;overflow:auto}
 .fsug button{font:inherit;font-size:12px;font-weight:600;color:#1F2D3D;background:#EEF6FA;border:0;border-radius:7px;padding:5px 8px;cursor:pointer}.fsug button:hover{background:#19a9d8;color:#fff}.fsug .fsx{background:#F4F4F4;color:#7A8794}
+.fant{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:12px}
+.frs{border-collapse:collapse;font-size:12.5px;width:100%;font-family:Arial,Helvetica,sans-serif}.frs th,.frs td{border:1px solid #DDE4EA;padding:6px 8px;text-align:left;vertical-align:top}
+.frs thead th{background:#A4C2F4;font-size:12px}.frs tr.frsS td{background:#EEF2F5;font-weight:800;font-size:12px;color:#516170}.frs td small{display:block}
+.frs .up{color:#1d7a55}.frs .dn{color:#B3261E}.frs .eq{color:#516170}
+.tg2{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:#E3EAF0;white-space:nowrap}.tg2.w{background:#FBD3A6;color:#6B3A00}.tg2.n{background:#D7F0E3;color:#1d6b4a}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -744,6 +749,7 @@ function fnPintar(){
   h+='</section></div>';
   }
   h+=fnPlanHtml(P,i);
+  h+=fnAntHtml();
   h+='</div>';
   var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;if(FNEDIT)fnEdBar();fnAutoEd();
   if(i.enCurso&&FNCURN!==n){FNCURN=n;FNCUR=null;panelRpc('panelPlanCurso',[n]).then(function(c){if(FNN!==n)return;FNCUR=c||{nada:1};fnPintar();}).catch(function(e){FNCUR={err:e.message};if(FNN===n)fnPintar();});}
@@ -761,7 +767,7 @@ function fnRegCel(r,w,sn){if(!r)return '<span class="rg0">—</span>';var ws=(r.
   return '<span class="rgc" title="'+esc(tip)+'">'+(av!=null?'<b class="'+wc+'">W '+av.toFixed(1).replace('.',',')+(bajo?' ⚠':'')+'</b>':'')+(r.rpe!=null?'<b class="'+rc+'">RPE '+r.rpe+'</b>':'')+(r.com?'<i>💬</i>':'')+'</span>';}
 function fnEdFila(s,si,e,ei,hayNota,Q,cls){var W=s.semanas,ch=function(c){return FNCH[e.r+':'+c]},ce=ch(s.exCol),nom=ce?ce.nombre:e.nom,fk=s.filmCol?ch(s.filmCol):null,fv=fk?!!fk.val:!!e.film;
   var cc=s.exCol>1?ch(s.exCol-1):null,cv=cc?cc.val:e.cod;
-  var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom)+'"><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
+  var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom+fnHistTip(nom))+'"><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
    +'<td class="cf st">'+(s.filmCol?'<button class="efl'+(fk?' chg':'')+'" data-efl="'+si+'|'+ei+'" title="Pedirle que se filme">'+(fv?'📷':'·')+'</button>':'')+'</td>';
   h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false"'+(/^Foco/i.test(x.h)?' data-foco="1"':'')+' data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
   if(hayNota){if(Q.notaCol){var o2=e.nota==null?'':String(e.nota),c2=ch(Q.notaCol);h+='<td class="cn'+(c2?' chg':'')+'" contenteditable="true" spellcheck="false" data-t="nota" data-r="'+e.r+'" data-c="'+Q.notaCol+'" data-o="'+esc(o2)+'">'+esc(c2?c2.val:o2)+'</td>';}else h+='<td class="cn"></td>';}
@@ -771,16 +777,16 @@ function fnPintarPl(){var P=FN,h='<div class="fnw"><div class="fnhd"><div class=
    +(VOLVER==='pls'?'<button class="fnx" data-fn="volverpl">← Plantillas</button>':'')+'</div>'+fnPlanHtml(P,{})+'</div>';
   var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;if(FNEDIT)fnEdBar();fnAutoEd();}
 function fnAnc(hd){return /^(Foco|Carga|Kg|Peso|Tempo|Obs)/i.test(hd)?' wF':/^(Rep|RIR|RPE|Desc|Pausa)/i.test(hd)?' wR':'';}
-function fnPlanHtml(P,i){
-  var hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:P,h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+(Q&&Q.titulo?' · '+esc(Q.titulo):'')+'</b>';
+function fnPlanHtml(P,i,ov){
+  var hayCur=!ov&&!!i.enCurso,k=ov?'ant':(hayCur&&FNPK==='curso'?'curso':'vig'),Q=ov?ov.Q:(k==='curso'?FNCUR:P),h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+(Q&&Q.titulo?' · '+esc(Q.titulo):'')+'</b>';
   if(hayCur)h+='<span class="fsw"><button data-fpk="curso"'+(k==='curso'?' class="on"':'')+'>▶ El que está haciendo</button><button data-fpk="vig"'+(k==='vig'?' class="on"':'')+'>Nuevo (arranca el '+esc(i.inicioTxt)+')</button></span>';
   var u=Q&&Q.url?Q.url:'';
-  h+='<span style="flex:1"></span>'+(FNEDIT?'<span class="fedm">✏️ Modo edición: tocá una celda y escribí · Enter baja · Esc deshace</span><button class="fb2" data-edoff>Salir de la edición</button>':'<button class="fb2 fbok" data-edon>✏️ Editar plan</button><button class="fb2" data-fn="grande">📋 Editor anterior</button>')+(u?'<a class="fb2" href="'+esc(u)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>':'')+'</div>';
+  h+='<span style="flex:1"></span>'+(ov?'<span class="fnmu" style="margin:0">Solo para mirar</span>':FNEDIT?'<span class="fedm">✏️ Modo edición: tocá una celda y escribí · Enter baja · Esc deshace</span><button class="fb2" data-edoff>Salir de la edición</button>':'<button class="fb2 fbok" data-edon>✏️ Editar plan</button><button class="fb2" data-fn="grande">📋 Editor anterior</button>')+(u?'<a class="fb2" href="'+esc(u)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>':'')+'</div>';
   if(k==='curso'&&!FNCUR)return h+'<p class="fnmu" style="padding:16px">Cargando el plan que está haciendo…</p></section>';
   if(Q&&Q.err)return h+'<p class="fnerr" style="padding:16px">No pude abrir ese plan: '+esc(Q.err)+'</p></section>';
   if(!Q||!Q.sesiones||!Q.sesiones.length)return h+'<p class="fnmu" style="padding:16px">'+esc((Q&&Q.error)||'No hay sesiones para mostrar.')+'</p></section>';
-  var G=k==='curso'?(FNCUR&&FNCUR.prog):(hayCur?null:i.prog),cur=G?((G.ult||G.prox)?(G.ult||G.prox).w-1:-1):(k==='vig'&&!hayCur?(+i.semana||0)-1:-1);
-  var GN=k==='curso'?(FNCUR&&FNCUR.prog):i.prog,NOT=(GN&&GN.notas)||[],NK={},REG=GN&&GN.reg||null,COM=REG?Object.keys(REG).filter(function(q){return REG[q].com}).map(function(q){var a=q.split('-');return {w:+a[0],s:+a[1],x:REG[q]}}).sort(function(a,b){return a.w-b.w||a.s-b.s}):[];NOT.forEach(function(x){NK[x.w+'|'+x.s+'|'+x.cod]=x;});
+  var G=ov?null:k==='curso'?(FNCUR&&FNCUR.prog):(hayCur?null:i.prog),cur=G?((G.ult||G.prox)?(G.ult||G.prox).w-1:-1):(k==='vig'&&!hayCur?(+i.semana||0)-1:-1);
+  var GN=ov?ov.Q.prog:k==='curso'?(FNCUR&&FNCUR.prog):i.prog,NOT=(GN&&GN.notas)||[],NK={},REG=GN&&GN.reg||null,COM=REG?Object.keys(REG).filter(function(q){return REG[q].com}).map(function(q){var a=q.split('-');return {w:+a[0],s:+a[1],x:REG[q]}}).sort(function(a,b){return a.w-b.w||a.s-b.s}):[];NOT.forEach(function(x){NK[x.w+'|'+x.s+'|'+x.cod]=x;});
   if(NOT.length||COM.length){var abierto=ls('fnNotas')!=='0';h+='<details class="fnts"'+(abierto?' open':'')+'><summary>📝 Notas y comentarios del alumno <b>'+(NOT.length+COM.length)+'</b></summary><div class="fntl">'
     +COM.map(function(c){var sn=(Q.sesiones[c.s]||{}).nombre||('Sesión '+(c.s+1));return '<div class="fnn fcm"><span class="fntw">💬 Comentario al terminar · Sem '+c.w+' · '+esc(sn)+(c.x.f?' · '+esc(c.x.f):'')+'</span><p>'+esc(c.x.com)+'</p></div>'}).join('')
     +NOT.slice().sort(function(a,b){return a.w-b.w||a.s-b.s}).map(function(x){var sn=(Q.sesiones[x.s]||{}).nombre||('Sesión '+(x.s+1));var ix=NOT.indexOf(x),ed=FNRE===ix;return '<div class="fnn"><span class="fntw">Sem '+x.w+' · '+esc(sn)+' · <b>'+esc(x.cod)+'</b> '+esc(x.nom)+(x.f?' · '+esc(x.f):'')+'</span><p>'+esc(x.t)+'</p>'
@@ -799,13 +805,14 @@ function fnPlanHtml(P,i){
     s.ej.forEach(function(e,ei){var si0=si;
       if(ED&&!e.texto){h+=fnEdFila(s,si,e,ei,hayNota,Q,cls);return;}
       if(e.texto){h+='<tr class="tx"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" colspan="1">'+esc(e.nom)+'</td><td class="cf st"></td><td colspan="'+(tot+(hayNota?1:0))+'"></td></tr>';return;}
-      h+='<tr><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" title="'+esc(e.nom)+'">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf st">'+(e.film?'📷':'')+'</td>'
+      h+='<tr><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" title="'+esc(e.nom+(ov?'':fnHistTip(e.nom)))+'">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf st">'+(e.film?'📷':'')+'</td>'
         +W.map(function(w,wi){return w.map(function(x,xi){var v=(e.v[wi]||[])[xi];v=v==null?'':v;var nt=/^Rep/i.test(x.h)&&NK[(wi+1)+'|'+si+'|'+e.cod],kk=/^(Carga|Kg)/i.test(x.h)?fnKg(GN,si,e,wi,v):'';return '<td title="'+esc(nt?'📝 '+nt.t:(kk?v+' · '+kk.replace(/<[^>]+>/g,' '):v))+'" class="'+cls(wi,xi,x.h)+(nt?' hn':'')+(kk?' hk':'')+'">'+esc(v)+kk+(nt?'<i class="nmk">📝</i>':'')+'</td>'}).join('')}).join('')
         +(hayNota?'<td class="cn">'+esc(e.nota||'')+'</td>':'')+'</tr>';
     });
     if(REG)h+='<tr class="rg"><td class="c0 st"></td><td class="c1 st">📋 Registro del alumno</td><td class="cf st"></td>'+W.map(function(w,wi){return '<td colspan="'+w.length+'" class="'+(wi===cur?'cur ':'')+'wb">'+fnRegCel(REG[(wi+1)+'-'+si],wi+1,s.nombre)+'</td>'}).join('')+(hayNota?'<td class="cn"></td>':'')+'</tr>';
   });
   h+='</tbody></table></div>';
+  if(ov)h=h.replace(/<button class="fb2 fbok" data-red="[^"]*">💬 Responder<\/button>/g,'').replace(/<button class="fl2" data-red="[^"]*">[^<]*<\/button>/g,'');
   if(ED)h+='<div class="fedbar" id="fnEdBar"><b></b><span style="flex:1"></span><button class="fb2" data-ed0>Descartar</button><button class="fb2 fbok" data-eg>💾 Guardar cambios</button></div>';
   return h+'</section>';
 }
@@ -928,7 +935,7 @@ var FNEDIT=false,FNCH={},FNCAT=null,FNMET=null,FNPK2=null;
 function fnPlanAct(){var i=(FN||{}).info||{},k=i.enCurso&&FNPK==='curso'?'curso':'vig';return {k:k,Q:k==='curso'?FNCUR:FN};}
 function fnNch(){return Object.keys(FNCH).length;}
 function fnEdBar(){var n=fnNch(),b=$('fnEdBar');if(!b)return;b.querySelector('b').textContent=n?n+' cambio'+(n===1?'':'s')+' sin guardar':'Sin cambios';b.querySelector('[data-eg]').disabled=!n;b.querySelector('[data-ed0]').disabled=!n;}
-function fnEdEntrar(){var A=fnPlanAct();if(!A.Q||!A.Q.sesiones){aviso('Esperá a que cargue el plan.');return;}FNEDIT=true;FNCH={};FNPK2=A.k;fnPintar();
+function fnEdEntrar(){var A=fnPlanAct();if(!A.Q||!A.Q.sesiones){aviso('Esperá a que cargue el plan.');return;}if(FN&&!FN.esPlantilla&&(!FNANT||FNANT.n!==FNN))setTimeout(function(){fnAntCargar(FNN)},50);FNEDIT=true;FNCH={};FNPK2=A.k;fnPintar();
   if(!FNCAT)panelRpc('editorCatalogo',[]).then(function(c){FNCAT=c}).catch(function(){});if(!FNMET)panelRpc('editorMetodos',[]).then(function(m){FNMET=m}).catch(function(){});}
 function fnEdSalir(forzar){if(!forzar&&fnNch()&&!confirm('Tenés '+fnNch()+' cambios sin guardar. ¿Salir y perderlos?'))return false;FNEDIT=false;FNCH={};fnPintar();return true;}
 function fnEdGuardar(){var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]});if(!L.length)return;
@@ -1055,6 +1062,46 @@ $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-emn],
   if(t.dataset.emn){var q=t.dataset.emn.split('|');fnMenuEj(t,+q[0],+q[1]);}
   else if(t.dataset.ewk!==undefined)fnMenuSemana(t,+t.dataset.ewk);
   else if(t.dataset.ebl!==undefined)fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[+t.dataset.ebl,null,true]);},true);
+// ===================== v15: 📚 PLANES ANTERIORES (contexto para armar el plan nuevo) =====================
+var FNANT=null,FNANTV=ls('fnAntV')||'res';
+function fnNorm(t){return sinTilde(String(t||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function fnAntCargar(n,forzar){if(FNANT&&FNANT.n===n&&!forzar)return;FNANT={n:n,L:null,P:{},err:''};fnPintar();
+  panelRpc('panelPlanesAnt',[n]).then(function(L){if(!FNANT||FNANT.n!==n)return;FNANT.L=L;fnPintar();var q=L.slice(0,3);
+    (function sig(){if(!q.length||!FNANT||FNANT.n!==n)return;var x=q.shift();panelRpc('panelPlanLeer',[n,x.id]).then(function(p){if(FNANT&&FNANT.n===n){FNANT.P[x.id]=p;fnPintar();}}).catch(function(e){if(FNANT&&FNANT.n===n){FNANT.P[x.id]={err:e.message};fnPintar();}}).finally(sig);})();})
+  .catch(function(e){if(FNANT&&FNANT.n===n){FNANT.err=e.message;fnPintar();}});}
+function fnAntPlanes(){if(!FNANT||!FNANT.L)return [];return FNANT.L.filter(function(x){var p=FNANT.P[x.id];return p&&p.sesiones;}).map(function(x){return {x:x,p:FNANT.P[x.id]}});}
+// lo que hizo en un ejercicio dentro de un plan: la semana más fuerte (no descarga) y los kilos máximos que anotó
+function fnEjEn(p,nom){var nn=fnNorm(nom),out=null;(p.sesiones||[]).forEach(function(s,si){s.ej.forEach(function(e){if(out||e.texto||fnNorm(e.nom)!==nn)return;
+  var best=null;s.semanas.forEach(function(w,wi){var g=function(re){var j=-1;w.forEach(function(c,k){if(j<0&&re.test(c.h))j=k});return j<0?'':String((e.v[wi]||[])[j]||'').trim();};
+    var S=g(/^S$/i),R=g(/^Rep/i),I=g(/^(RIR|RPE)/i),F=g(/^Foco/i),K=g(/^(Carga|Kg|%)/i);if(!S&&!R)return;if(/descarga/i.test(F))return;best={w:wi+1,t:(S?S+'×':'')+R+(I&&I!=='-'?' RIR '+I:'')+(K&&K!=='-'?' · '+K:'')};});
+  var mx=0,G=p.prog||{};Object.keys(G.usado||{}).forEach(function(k){var q=k.split('|');if(+q[1]!==si||q[2]!==e.cod)return;(G.usado[k]||[]).forEach(function(v){var n=parseFloat(String(v).replace(',','.'));if(n>mx)mx=n;});});
+  out={cod:e.cod,ses:s.nombre,best:best,mx:mx};});});return out;}
+function fnHistTip(nom){var A=fnAntPlanes();if(!A.length)return '';var l=A.slice(0,3).map(function(a){var r=fnEjEn(a.p,nom);return r?'• '+a.p.titulo+': '+(r.best?'sem '+r.best.w+' '+r.best.t:'—')+(r.mx?' · usó hasta '+r.mx+' kg':''):'';}).filter(String);
+  return l.length?'\n\nEn planes anteriores:\n'+l.join('\n'):'\n\nNo estaba en los planes anteriores.';}
+function fnAntHtml(){var n=FNN,h='<section class="fant"><div class="fplh"><b>📚 Planes anteriores</b><span class="fnmu" style="margin:0">Para decidir el plan nuevo con contexto: qué hizo en cada ejercicio y cuánto levantó.</span><span style="flex:1"></span>';
+  if(!FNANT||FNANT.n!==n)return h+'<button class="fb2 fbok" data-antld>📚 Ver los planes anteriores</button></div></section>';
+  if(FNANT.err)return h+'</div><p class="fnerr" style="padding:12px">No pude cargarlos: '+esc(FNANT.err)+'</p></section>';
+  if(!FNANT.L)return h+'</div><p class="fnmu" style="padding:12px">Buscando sus planes anteriores en sus carpetas…</p></section>';
+  if(!FNANT.L.length)return h+'</div><p class="fnmu" style="padding:12px">No encontré planes anteriores en sus carpetas.</p></section>';
+  var L=FNANT.L.slice(0,3);
+  h+='<span class="fsw"><button data-antv="res"'+(FNANTV==='res'?' class="on"':'')+'>📊 Resumen por ejercicio</button>'+L.map(function(x){var p=FNANT.P[x.id];return '<button data-antv="'+esc(x.id)+'"'+(FNANTV===x.id?' class="on"':'')+'>'+esc(x.n.replace(/^Planificaci[oó]n/i,'Plan'))+(p?'':' ⏳')+'</button>'}).join('')+'</span></div>';
+  if(FNANTV!=='res'){var p=FNANT.P[FNANTV];if(!p)return h+'<p class="fnmu" style="padding:12px">Cargando ese plan…</p></section>';if(p.err)return h+'<p class="fnerr" style="padding:12px">'+esc(p.err)+'</p></section>';
+    return h+fnPlanHtml(null,{},{Q:p})+'</section>';}
+  // resumen: los ejercicios del plan que estás mirando/editando, y qué hizo en cada uno en los planes anteriores
+  var A=fnAntPlanes(),Q=fnPlanAct().Q;if(!A.length)return h+'<p class="fnmu" style="padding:12px">Cargando los planes anteriores…</p></section>';
+  if(!Q||!Q.sesiones)return h+'</section>';
+  var vis={},rows=[];Q.sesiones.forEach(function(s){s.ej.forEach(function(e){if(e.texto||!e.nom)return;var ce=FNCH[e.r+':'+s.exCol],nm=ce?ce.nombre:e.nom,k=fnNorm(nm);if(vis[k])return;vis[k]=1;rows.push({s:s.nombre,cod:e.cod,nom:nm});});});
+  h+='<div class="fsc"><table class="frs"><thead><tr><th>Ejercicio de este plan</th>'+A.map(function(a){return '<th>'+esc(a.p.titulo)+'</th>'}).join('')+'<th>Seguidos</th><th>Kilos</th></tr></thead><tbody>';
+  var ses='';rows.forEach(function(r){if(r.s!==ses){ses=r.s;h+='<tr class="frsS"><td colspan="'+(A.length+3)+'">'+esc(ses)+'</td></tr>';}
+    var R=A.map(function(a){return fnEjEn(a.p,r.nom)}),seg=0;for(var j=0;j<R.length&&R[j];j++)seg++;
+    var k1=R[0]&&R[0].mx,k2=R[1]&&R[1].mx,tr=k1&&k2?(k1>k2?'<b class="up">↑ '+k1+'</b>':k1<k2?'<b class="dn">↓ '+k1+'</b>':'<b class="eq">= '+k1+'</b>'):k1?'<b>'+k1+'</b>':'';
+    h+='<tr><td><b>'+esc(r.cod)+'</b> '+esc(r.nom)+'</td>'+R.map(function(x){return '<td>'+(x?(x.best?esc('sem '+x.best.w+' · '+x.best.t):'—')+(x.mx?'<small class="kgu">✓ usó hasta '+x.mx+' kg</small>':''):'<span class="rg0">no estaba</span>')+'</td>'}).join('')
+      +'<td>'+(seg>=2?'<span class="tg2 w">⚠ '+(seg+1)+' planes seguidos</span>':seg===1?'<span class="tg2">2 seguidos</span>':'<span class="tg2 n">nuevo</span>')+'</td><td>'+(tr?tr+' kg':'')+'</td></tr>';});
+  h+='</tbody></table></div><p class="fnmu" style="padding:8px 12px">"Semana más fuerte" = la última semana que no es descarga. ⚠ = el ejercicio se repite hace 3 planes o más: quizás conviene variarlo. ↑ ↓ = kilos máximos que anotó, comparado con el plan anterior. En el editor, pasá el mouse por el nombre de un ejercicio para ver esto mismo.</p></section>';
+  return h;}
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-antld],[data-antv]');if(!t)return;e.stopPropagation();
+  if(t.dataset.antld!==undefined){fnAntCargar(FNN);return;}
+  FNANTV=t.dataset.antv;ls('fnAntV',FNANTV==='res'?'res':'');fnPintar();},true);
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
