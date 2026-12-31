@@ -197,6 +197,10 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fntl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;padding:0 12px 12px}.fnn{background:#fff;border:1px solid #F2D27A;border-radius:10px;padding:8px 10px}.fntw{font-size:11.5px;color:#7A6A3A}.fnn p{margin:4px 0 0;font-size:13px;color:#1F2D3D;white-space:pre-wrap}
 .fnts0{margin:0;padding:7px 12px;font-size:12px;color:#7A8794;border-bottom:1px solid #EDF1F4}
 .fst td.hn{background:#FFB866!important;font-weight:800;position:relative;cursor:help}.fst .nmk{font-style:normal;font-size:10px;position:absolute;top:0;right:1px}
+.frt{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:13px;border:1px solid #19a9d8;border-radius:8px;padding:7px;resize:vertical}
+.frb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fnn .fb2{margin-top:8px}.fbok{background:#19a9d8!important;color:#031926!important;border-color:#19a9d8!important}
+.frr{margin-top:8px;background:#E8F6FB;border-left:3px solid #19a9d8;border-radius:6px;padding:6px 8px;font-size:13px;white-space:pre-wrap}.frr small{display:block;color:#0b5d84;font-weight:700;font-size:11px;margin-bottom:2px}
+.fl2{font:inherit;font-size:12px;font-weight:700;background:none;border:0;color:#0b5d84;cursor:pointer;padding:4px 0 0}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -631,11 +635,11 @@ window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr
 // ===================== v8: ✨ FICHA NUEVA (estilo app) =====================
 // Usa los mismos datos y las mismas funciones que la ficha clásica (editorCargar, marcarPagado, accionPlan, guardarDatosAlumno…).
 var FN=null,FNN='',FNED=false;
-function fnOn(){return ls('fichaNueva')==='1';}
-function fnCargar(nombre,silencio){if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
+function fnOn(){return ls('fichaNueva')!=='0';}
+function fnCargar(nombre,silencio){FNRE=-1;if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
   panelRpc('editorCargar',[nombre]).then(function(p){if(FNN!==nombre)return;FN=p;FNED=false;fnPintar();}).catch(function(e){if(FNN===nombre)$('fn').innerHTML='<div class="fnw"><p class="fnerr">No pude abrir la ficha: '+esc(e.message)+'</p></div>';});}
 function fnWa(n,t){return 'https://wa.me/'+(n||'')+(t?'?text='+encodeURIComponent(t):'');}
-var FNCUR=null,FNCURN='',FNPK=ls('pvK')||'curso';
+var FNCUR=null,FNCURN='',FNPK=ls('pvK')||'curso',FNRE=-1;
 function fnPintar(){
   var P=FN||{},i=P.info||{},n=FNN,h='',pc=/Pagado/.test(i.pago)?'ok':/Vencido/.test(i.pago)?'mal':/Pendiente/.test(i.pago)?'ama':'gr';
   var sem=+i.semana||0,tot=+i.semanas||4,pct=sem>0?Math.min(100,Math.round(Math.min(sem,tot)*100/tot)):0;
@@ -708,7 +712,9 @@ function fnPlanHtml(P,i){
   var G=k==='curso'?(FNCUR&&FNCUR.prog):(hayCur?null:i.prog),cur=G?((G.ult||G.prox)?(G.ult||G.prox).w-1:-1):(k==='vig'&&!hayCur?(+i.semana||0)-1:-1);
   var GN=k==='curso'?(FNCUR&&FNCUR.prog):i.prog,NOT=(GN&&GN.notas)||[],NK={};NOT.forEach(function(x){NK[x.w+'|'+x.s+'|'+x.cod]=x;});
   if(NOT.length){var abierto=ls('fnNotas')!=='0';h+='<details class="fnts"'+(abierto?' open':'')+'><summary>📝 Notas del alumno <b>'+NOT.length+'</b></summary><div class="fntl">'
-    +NOT.slice().sort(function(a,b){return a.w-b.w||a.s-b.s}).map(function(x){var sn=(Q.sesiones[x.s]||{}).nombre||('Sesión '+(x.s+1));return '<div class="fnn"><span class="fntw">Sem '+x.w+' · '+esc(sn)+' · <b>'+esc(x.cod)+'</b> '+esc(x.nom)+(x.f?' · '+esc(x.f):'')+'</span><p>'+esc(x.t)+'</p></div>'}).join('')+'</div></details>';}
+    +NOT.slice().sort(function(a,b){return a.w-b.w||a.s-b.s}).map(function(x){var sn=(Q.sesiones[x.s]||{}).nombre||('Sesión '+(x.s+1));var ix=NOT.indexOf(x),ed=FNRE===ix;return '<div class="fnn"><span class="fntw">Sem '+x.w+' · '+esc(sn)+' · <b>'+esc(x.cod)+'</b> '+esc(x.nom)+(x.f?' · '+esc(x.f):'')+'</span><p>'+esc(x.t)+'</p>'
+      +(ed?'<textarea class="frt" id="frt" rows="3" placeholder="Tu respuesta (le aparece en su app, en este ejercicio)">'+esc(x.r?x.r.t:'')+'</textarea><div class="frb"><button class="fb2 fbok" data-rsv="'+ix+'">Enviar respuesta</button><button class="fb2" data-rcn="1">Cancelar</button>'+(x.r?'<button class="fb2" data-rdl="'+ix+'">Borrar respuesta</button>':'')+'</div>'
+       :(x.r?'<div class="frr"><small>💬 Tu respuesta · '+esc(x.r.f)+' · '+(x.r.v?'✓ la vio':'todavía no la vio')+'</small>'+esc(x.r.t)+'</div><button class="fl2" data-red="'+ix+'">✏️ Editar respuesta</button>':'<button class="fb2 fbok" data-red="'+ix+'">💬 Responder</button>'))+'</div>'}).join('')+'</div></details>';}
   else if(GN)h+='<p class="fnts0">📝 El alumno no dejó notas en este plan.</p>';
   var S=Q.sesiones,W0=S[0].semanas,hayNota=S.some(function(s){return s.ej.some(function(e){return e.nota&&String(e.nota).trim()})});
   var nW=Math.max.apply(null,S.map(function(s){return s.semanas.length}));
@@ -745,7 +751,17 @@ function fnForm(i){var o=function(L,v){return L.map(function(m){return '<option'
    +'<label class="ff full"><span>Notas</span><textarea name="notas" rows="3">'+esc(i.notas)+'</textarea></label>'
    +'<div class="full fgb"><button class="fb fbp">Guardar datos</button><button type="button" class="fb" data-fn="editar">Cancelar</button></div></form>';}
 function fnAccion(fn,arg){cargando('Trabajando…');return panelRpc(fn,[arg||FNN]).then(function(r){if(typeof r==='string'&&r)aviso(r);return r;}).catch(function(e){aviso(e.message);throw e;}).finally(listo);}
-$('fn').addEventListener('click',function(e){var pk=e.target.closest('[data-fpk]');if(pk){FNPK=pk.dataset.fpk;ls('pvK',FNPK);fnPintar();return;}var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
+function fnNotasAct(){var i=(FN||{}).info||{},hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:FN,G=k==='curso'?(FNCUR&&FNCUR.prog):i.prog;return {plan:Q&&Q.id,L:(G&&G.notas)||[]};}
+$('fn').addEventListener('click',function(e){var rb=e.target.closest('[data-red],[data-rcn],[data-rsv],[data-rdl]');
+  if(rb){var A=fnNotasAct();
+    if(rb.dataset.red!==undefined){FNRE=+rb.dataset.red;fnPintar();var ta=$('frt');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);}return;}
+    if(rb.dataset.rcn){FNRE=-1;fnPintar();return;}
+    var x=A.L[+(rb.dataset.rsv||rb.dataset.rdl)],txt=rb.dataset.rdl!==undefined?'':($('frt')||{}).value||'';
+    if(rb.dataset.rdl!==undefined&&!confirm('¿Borrar tu respuesta? Deja de verse en su app.'))return;
+    if(rb.dataset.rsv!==undefined&&!txt.trim()){aviso('Escribí la respuesta.');return;}
+    rb.disabled=true;rb.textContent='Enviando…';
+    panelRpc('panelResponder',[FNN,A.plan,x.k,txt]).then(function(r){x.r=r;FNRE=-1;fnPintar();aviso(r?'✅ Listo: le va a aparecer en su app la próxima vez que entre.':'Respuesta borrada.');}).catch(function(z){rb.disabled=false;rb.textContent='Enviar respuesta';aviso(z.message);});return;}
+  var pk=e.target.closest('[data-fpk]');if(pk){FNPK=pk.dataset.fpk;ls('pvK',FNPK);fnPintar();return;}var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
   if(f==='volver'){ls('fichaNueva','0');fnSync();panelAbrir(n,'lateral');return;}
   if(f==='editar'){FNED=!FNED;fnPintar();return;}
   if(f==='pleg'){ls('fnPleg',ls('fnPleg')==='1'?'0':'1');fnPintar();return;}
@@ -764,7 +780,7 @@ $('fn').addEventListener('submit',function(e){e.preventDefault();var F=e.target,
   if(v&&!/^\d{1,2}\s*al\s*\d{1,2}$/.test(v)){aviso('La fecha de pago tiene que ser como "5 al 15".');return;}
   var d={rm:{rmSq:g('rmSq'),rmDl:g('rmDl'),rmBp:g('rmBp'),rmOtros:g('rmOtros')},modalidad:g('mod'),precio:g('precio'),moneda:g('moneda'),ventana:v,ajuste:g('ajuste'),estado:g('estado'),frec:g('frec'),obj:F.elements.obj.value,objDet:g('objdet'),sexo:g('sexo'),email:g('email'),wspRaw:g('wsp'),notas:F.elements.notas.value,nac:g('nac')};
   cargando('Guardando…');panelRpc('guardarDatosAlumno',[FNN,d]).then(function(){aviso('✅ Datos guardados.');panelRpc('construirInicio',[]).catch(function(){});INI=null;FNED=false;fnCargar(FNN,true);}).catch(function(x){aviso(x.message)}).finally(listo);});
-function fnSync(){$('tFN').classList.toggle('on',fnOn());$('tFN').textContent=fnOn()?'✨ Ficha nueva: sí':'✨ Probar ficha nueva';}
+function fnSync(){$('tFN').hidden=fnOn();$('tFN').textContent='✨ Volver a la ficha nueva';}
 $('tFN').onclick=function(){if(cambios()){aviso('Guardá o descartá los cambios antes.');return;}ls('fichaNueva',fnOn()?'0':'1');ls('pvAncho','0');fnSync();if(actual){PVN='';panelAbrir(actual,'lateral');}};
 
 // ---- v10: barra de arriba (menú + elegir alumno) en vez de la lateral
