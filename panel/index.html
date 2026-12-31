@@ -251,6 +251,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fsug{position:fixed;z-index:45;background:#fff;border:1px solid #19a9d8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:4px;display:flex;flex-wrap:wrap;gap:3px;max-width:340px;max-height:220px;overflow:auto}
 .fsug button{font:inherit;font-size:12px;font-weight:600;color:#1F2D3D;background:#EEF6FA;border:0;border-radius:7px;padding:5px 8px;cursor:pointer}.fsug button:hover{background:#19a9d8;color:#fff}.fsug .fsx{background:#F4F4F4;color:#7A8794}
 .fant{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:12px}
+.frm{margin:12px 0}.frmt{padding:10px 12px 6px;font-size:13px}.fant-sc{overflow-x:auto}.frm2 td,.frm2 th{text-align:center;white-space:nowrap}.frm2 td:first-child,.frm2 th:first-child,.frm2 td:nth-child(3){text-align:left}.frmn{margin:0;padding:10px 12px;font-size:13px;background:#FFF6E0;color:#6B3A00}
 .frs{border-collapse:collapse;font-size:12.5px;width:100%;font-family:Arial,Helvetica,sans-serif}.frs th,.frs td{border:1px solid #DDE4EA;padding:6px 8px;text-align:left;vertical-align:top}
 .frs thead th{background:#A4C2F4;font-size:12px}.frs tr.frsS td{background:#EEF2F5;font-weight:800;font-size:12px;color:#516170}.frs td small{display:block}
 .frs .up{color:#1d7a55}.frs .dn{color:#B3261E}.frs .eq{color:#516170}
@@ -735,7 +736,7 @@ function fnPintar(){
     +(tp&&i.wsp?'<a class="fb" href="'+esc(fnWa(i.wsp,tp))+'" target="_blank" rel="noopener">📲 Enviar plan</a>':'<span class="fb fbd">📲 Enviar plan</span>')
     +(tq&&i.wsp?'<a class="fb" href="'+esc(fnWa(i.wsp,tq))+'" target="_blank" rel="noopener">📲 Recordar pago</a>':'<span class="fb fbd">📲 Recordar pago</span>')+'</div></section>';
   // acciones
-  var A=[['accionPlan','📄','Plan nuevo'],['accionAjustar','🗓️','Cambiar fechas'],['accionRM','🧮','Calculadora RM'],['grande','📋','Plan en grande'],['ver','📱','Como lo ve'],['carpeta','📁','Carpeta'],['accionSemanas','🗓️','Semanas'],['imprimir','🖨️','Imprimir A4'],['registroAlumno','📲','Hoja Registro'],['plantilla','💾','Como plantilla']];
+  var A=[['accionPlan','📄','Plan nuevo'],['accionAjustar','🗓️','Cambiar fechas'],['accionRM','🧮','Calculadora RM'],['grande','📋','Plan en grande'],['ver','📱','Como lo ve'],['carpeta','📁','Carpeta'],['accionSemanas','🗓️','Semanas'],['imprimir','🖨️','Imprimir A4'],['registroAlumno','📲','Hoja Registro'],['plantilla','💾','Como plantilla'],['accionAcond','⏱️','Acondicionamiento'],['accionVel','⚡','Velocidad']];
   h+='<section class="fc"><div class="fcl">⚡ Acciones</div><div class="fga">'+A.map(function(a){return a[0]==='carpeta'?(i.carpeta?'<a class="fa" href="'+esc(i.carpeta)+'" target="_blank" rel="noopener"><i>'+a[1]+'</i>'+a[2]+'</a>':''):'<button class="fa" data-fn="'+a[0]+'"><i>'+a[1]+'</i>'+a[2]+'</button>'}).join('')+'</div></section>';
   // datos
   var edad='';if(i.nac){var q=i.nac.split('-'),dn=new Date(+q[0],q[1]-1,+q[2]),ho=new Date();edad=ho.getFullYear()-dn.getFullYear()-((ho.getMonth()<dn.getMonth()||(ho.getMonth()==dn.getMonth()&&ho.getDate()<dn.getDate()))?1:0);edad=edad+' años · cumple el '+q[2]+'/'+q[1];}
@@ -749,6 +750,7 @@ function fnPintar(){
     +(hs.planes.length?hs.planes.map(function(p){return '<div class="fd"><a href="'+esc(p.u)+'" target="_blank" rel="noopener">'+esc(p.n)+'</a><b>'+esc(p.f)+'</b></div>'}).join(''):'')+(i.histUrl?'<p><a href="'+esc(i.histUrl)+'" target="_blank" rel="noopener">Planes anteriores (carpeta original)</a></p>':'')+'</details>';
   h+='</section></div>';
   }
+  h+=fnRmHtml();
   h+=fnPlanHtml(P,i);
   h+=fnAntHtml();
   h+='</div>';
@@ -857,6 +859,7 @@ $('fn').addEventListener('click',function(e){var rb=e.target.closest('[data-red]
   if(f==='plantilla'){var nom=prompt('Nombre de la plantilla nueva (el plan del alumno no se toca):','');if(!nom||!nom.trim())return;var asig=confirm('¿Querés que '+n+' muestre este nombre de plantilla?\n\nAceptar = sí · Cancelar = no');
     cargando('Guardando la plantilla…');panelRpc('guardarPlanComoPlantilla',[n,nom.trim(),asig]).then(function(cl){aviso('✅ Plantilla guardada: '+cl+'.');PLS=null;fnCargar(n,true);}).catch(function(x){aviso(x.message)}).finally(listo);return;}
   if(f==='accionPlan')FNTRAS=(FN&&FN.id)||'x';
+  if(f==='accionRM')FNRM=null;
   fnAccion(f).catch(function(){});   // accionPlan, accionPago, accionAjustar, accionRM, accionSemanas, registroAlumno → abren su ventana acá
 });
 $('fn').addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('fnts'))ls('fnNotas',e.target.open?'1':'0');},true);
@@ -1080,6 +1083,39 @@ function fnEjEn(p,nom){var nn=fnNorm(nom),out=null;(p.sesiones||[]).forEach(func
   out={cod:e.cod,ses:s.nombre,best:best,mx:mx};});});return out;}
 function fnHistTip(nom){var A=fnAntPlanes();if(!A.length)return '';var l=A.slice(0,3).map(function(a){var r=fnEjEn(a.p,nom);return r?'• '+a.p.titulo+': '+(r.best?'sem '+r.best.w+' '+r.best.t:'—')+(r.mx?' · usó hasta '+r.mx+' kg':''):'';}).filter(String);
   return l.length?'\n\nEn planes anteriores:\n'+l.join('\n'):'\n\nNo estaba en los planes anteriores.';}
+
+// ===== v16: tabla de RM en la ficha (la del plan vigente, la del que está haciendo y las RM conocidas)
+var FNRM=null;
+window.panelRmGuardado=function(){FNRM=null;};
+function fnRmCargar(n){FNRM={n:n};panelRpc('panelRM',[n]).then(function(d){if(FNN!==n)return;FNRM={n:n,d:d};fnPintar();}).catch(function(e){if(FNN!==n)return;FNRM={n:n,err:e.message};fnPintar();});}
+function fnRmNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();}
+function fnRmFam(t){t=String(t||'').toLowerCase();if(/rumano|rdl|unipodal|una pierna|unilateral/.test(t))return '';if(/peso muerto|deadlift|trap|hexag/.test(t))return 'Peso muerto';if(/hip thrust|empuje de cadera/.test(t))return 'Hip thrust';if(/sentadilla|squat/.test(t)&&!/b[uú]lgara|split/.test(t))return 'Sentadilla';if(/banc|bench/.test(t)&&!/inclinad/.test(t))return 'Press banca';return '';}
+function fnRmPrev(P,e){P=P||{};var L=P[fnRmNorm(e)];if(L&&L.length)return L;var f=fnRmFam(e),b=null;if(!f)return null;Object.keys(P).forEach(function(k){var x=P[k];if(x.length&&x[0].fam===f&&(!b||x[0].t>b[0].t))b=x;});return b;}
+function fnKgT(v){return String(Math.round(v*2)/2).replace('.',',');}
+function fnRmTabla(T,P,tit){if(!T)return '';var ps=T.pct.map(function(p,j){return {p:p,j:j};}).filter(function(x){return [100,95,90,85,80,75,70,65,60].some(function(q){return Math.abs(q-x.p)<0.01;})||x.p%5===0;});
+  var h='<div class="frmt"><b>'+esc(tit)+'</b> · '+esc(T.titulo)+'</div><div class="fant-sc"><table class="frs frm2"><thead><tr><th>Ejercicio</th><th>RM en este plan</th><th>Última RM conocida</th>'+ps.map(function(x){return '<th>'+String(x.p).replace('.',',')+'%</th>';}).join('')+'</tr></thead><tbody>';
+  T.cols.forEach(function(c){var L=fnRmPrev(P,c.n),a=L&&L[0],rm=c.rm||c.kg[T.pct.indexOf(100)]||'',vacio=!/\d/.test(rm);
+    h+='<tr><td><b>'+esc(c.n)+'</b></td><td>'+(vacio?'<span class="tg2 w">⚠ vacía</span>':'<b>'+esc(rm)+' kg</b>'+(c.base&&!/^100/.test(c.base)?' <small>base '+esc(c.base)+'</small>':''))+'</td>'
+      +'<td>'+(a?'<b>'+fnKgT(a.rm)+' kg</b> <small>'+esc(a.f)+(a.src?' · '+esc(a.src):'')+(L.length>1?' · antes '+L.slice(1,3).map(function(x){return fnKgT(x.rm)+' ('+esc(String(x.f).slice(0,5))+')';}).join(', '):'')+'</small>':'<span class="fnmu">—</span>')+'</td>'
+      +ps.map(function(x){return '<td>'+esc(c.kg[x.j]||'')+'</td>';}).join('')+'</tr>';});
+  return h+'</tbody></table></div>';}
+function fnRmHtml(){var n=FNN,ab=ls('fnRmOpen')==='1',D=FNRM&&FNRM.n===n&&FNRM.d;
+  var h='<section class="fant frm"><div class="fplh"><b>🧮 Tabla de RM</b>';
+  if(D&&D.vig){h+='<span class="fnmu" style="margin:0">'+D.vig.cols.map(function(c){var rm=c.rm||c.kg[D.vig.pct.indexOf(100)]||'';return esc(c.n)+' '+(/\d/.test(rm)?esc(rm):'⚠');}).join(' · ')+'</span>';}
+  else h+='<span class="fnmu" style="margin:0">Las RM y los kilos por % del plan, con la última RM que tengo de cada ejercicio.</span>';
+  h+='<span style="flex:1"></span><button class="fb2 fbok" data-fn="accionRM">🧮 Recalcular o ajustar</button><button class="fb2" data-rmpl>'+(ab?'▴ Ocultar':'▾ Mostrar')+'</button></div>';
+  if(!ab)return h+'</section>';
+  if(!FNRM||FNRM.n!==n){fnRmCargar(n);return h+'<p class="fnmu" style="padding:12px">Leyendo la tabla de RM…</p></section>';}
+  if(FNRM.err)return h+'<p class="fnerr" style="padding:12px">'+esc(FNRM.err)+'</p></section>';
+  if(!D)return h+'<p class="fnmu" style="padding:12px">Leyendo la tabla de RM…</p></section>';
+  if(!D.vig&&!D.cur)return h+'<p class="fnmu" style="padding:12px">Su plan no tiene tabla "Porcentajes". Con 🧮 Recalcular o ajustar la RM queda en la ficha.</p></section>';
+  var i=(FN||{}).info||{};
+  h+=fnRmTabla(D.vig,D.prev,i.enCurso?'Plan nuevo':'Plan vigente');
+  if(D.cur)h+=fnRmTabla(D.cur,D.prev,'El que está haciendo');
+  var falta=D.vig&&D.vig.cols.some(function(c){var rm=c.rm||c.kg[D.vig.pct.indexOf(100)]||'';return !/\d/.test(rm)&&fnRmPrev(D.prev,c.n);});
+  if(falta)h+='<p class="frmn">⚠ El plan nuevo tiene RM vacías y ya tengo su última RM. Tocá <b>🧮 Recalcular o ajustar</b>: viene con "pasar al plan" marcado, así la llevás tal cual o con un ajuste en %.</p>';
+  return h+'</section>';}
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-rmpl]');if(!t)return;e.stopPropagation();ls('fnRmOpen',ls('fnRmOpen')==='1'?'0':'1');fnPintar();},true);
 function fnAntHtml(){var n=FNN,h='<section class="fant"><div class="fplh"><b>📚 Planes anteriores</b><span class="fnmu" style="margin:0">Para decidir el plan nuevo con contexto: qué hizo en cada ejercicio y cuánto levantó.</span><span style="flex:1"></span>';
   if(!FNANT||FNANT.n!==n)return h+'<button class="fb2 fbok" data-antld>📚 Ver los planes anteriores</button></div></section>';
   var abierto=ls('fnAntOpen')!=='0',tg='<button class="fb2" data-antpl>'+(abierto?'▴ Ocultar':'▾ Mostrar')+'</button>';
