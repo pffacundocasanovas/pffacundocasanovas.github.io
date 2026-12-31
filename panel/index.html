@@ -1008,12 +1008,27 @@ function fnCopiar(wDe,wA,soloSi,soloEi){var Q=fnPlanAct().Q,n=0;
         var src=FNCH[e.r+':'+de[j].c],v=src?src.val:String((e.v[wDe]||[])[j]==null?'':(e.v[wDe]||[])[j]),o=String((e.v[wA]||[])[ci]==null?'':(e.v[wA]||[])[ci]),kk=e.r+':'+col.c;
         if(v===o)delete FNCH[kk];else{FNCH[kk]={t:'v',r:e.r,c:col.c,val:v};n++;}});});});
   fnPintar();aviso(n?'⧉ Copié la semana '+(wDe+1)+' a la '+(wA+1)+' ('+n+' celdas). Revisalo y tocá Guardar.':'La semana '+(wA+1)+' ya era igual.');}
+// copiar una fila (la dosificación de un ejercicio, semana por semana) y pegarla en otros ejercicios, de esta sesión o de otra
+var FNCLIP=null;
+function fnClipCopiar(si,ei){var s=fnEdSes(si),e=s.ej[ei],Q=fnPlanAct().Q,ce=FNCH[e.r+':'+s.exCol];
+  FNCLIP={de:s.nombre+' · '+e.cod+' '+(ce?ce.nombre:e.nom),nom:ce?ce.nombre:e.nom,link:ce?ce.link:e.link,film:e.film,
+    w:s.semanas.map(function(w,wi){return w.map(function(col,ci){var c=FNCH[e.r+':'+col.c];return {h:col.h,v:c?c.val:String((e.v[wi]||[])[ci]==null?'':(e.v[wi]||[])[ci])}})})};
+  aviso('📋 Copiada la fila de '+FNCLIP.de+'. En el otro ejercicio tocá ⋯ → "Pegar acá". Podés pegarla en varios.');}
+function fnClipPegar(si,ei,conEj){var s=fnEdSes(si),e=s.ej[ei],n=0;
+  s.semanas.forEach(function(w,wi){var src=FNCLIP.w[Math.min(wi,FNCLIP.w.length-1)];if(wi>=FNCLIP.w.length)return;
+    w.forEach(function(col,ci){var m=src.filter(function(x){return x.h===col.h})[0];if(!m)return;var o=String((e.v[wi]||[])[ci]==null?'':(e.v[wi]||[])[ci]),kk=e.r+':'+col.c;
+      if(m.v===o)delete FNCH[kk];else{FNCH[kk]={t:'v',r:e.r,c:col.c,val:m.v};n++;}});});
+  if(conEj&&FNCLIP.nom&&FNCLIP.nom!==e.nom){FNCH[e.r+':'+s.exCol]={t:'ej',r:e.r,c:s.exCol,nombre:FNCLIP.nom,link:FNCLIP.link||''};n++;}
+  fnPintar();aviso(n?'📥 Pegué en '+s.nombre+' · '+e.cod+' ('+n+' celdas). Revisalo y tocá Guardar.':'Ese ejercicio ya tenía exactamente esa dosificación.');}
 function fnMenuSemana(btn,wi){var nW=Math.max.apply(null,fnPlanAct().Q.sesiones.map(function(s){return s.semanas.length})),it=[];
   for(var w=0;w<nW;w++)if(w!==wi)(function(w){it.push({t:'⧉ Copiar la semana '+(wi+1)+' → semana '+(w+1)+' (todo el plan)',f:function(){fnCopiar(wi,w)}})})(w);
   it.push(null);it.push({t:'⧉ Copiar la semana '+(wi+1)+' → todas las siguientes',f:function(){for(var w=wi+1;w<nW;w++)fnCopiar(wi,w)}});fnMenu(btn,it);}
 function fnMenuEj(btn,si,ei){var s=fnEdSes(si),e=s.ej[ei],nW=s.semanas.length,it=[
   {t:'➕ Agregar debajo, en el mismo bloque (superserie '+(e.cod.replace(/\d+$/,''))+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[si,e.r,false])}},
   {t:'➕ Agregar un bloque nuevo al final de la sesión',f:function(){fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[si,null,true])}},null];
+  it.push({t:'📋 Copiar la fila de '+e.cod+' (dosificación de todas las semanas)',f:function(){fnClipCopiar(si,ei)}});
+  if(FNCLIP){it.push({t:'📥 Pegar acá la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,false)}});it.push({t:'📥 Pegar acá el ejercicio y la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,true)}});}
+  it.push(null);
   for(var w=1;w<nW;w++)(function(w){it.push({t:'⧉ Copiar semana 1 → semana '+(w+1)+' en '+e.cod,f:function(){fnCopiar(0,w,si,ei)}})})(w);
   it.push({t:'⧉ Copiar semana 1 → todas, en '+e.cod,f:function(){for(var w=1;w<nW;w++)fnCopiar(0,w,si,ei)}});it.push(null);
   it.push({t:'🗑 Quitar '+e.cod+' · '+(e.nom||'(vacío)'),peligro:1,f:function(){if(!confirm('¿Quitar '+e.cod+' · '+(e.nom||'(vacío)')+' de '+s.nombre+'?\n\nSe borra esa fila del plan y se renumera el bloque.'))return;fnEdEstructura('quitá el ejercicio','editorQuitarEjercicio',[si,e.r,e.cod])}});
