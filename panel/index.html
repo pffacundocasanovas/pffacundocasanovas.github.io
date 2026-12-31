@@ -232,6 +232,19 @@ body.conTnav .app{height:calc(100% - 102px)}
 .rgc{display:inline-flex;gap:4px;align-items:center;cursor:help}.rgc b{font-size:10.5px;border-radius:999px;padding:1px 6px;color:#1F2D3D}.rgc i{font-style:normal;font-size:11px}
 .rgc .r1{background:#F8B4B4}.rgc .r2{background:#FBD3A6}.rgc .r3{background:#FDECA6}.rgc .r4{background:#BDE9D2}.rg0{color:#B0BAC4;font-size:11px}
 .fcm{border-color:#9CC9E6!important;background:#F2F9FD!important}
+.fedm{font-size:12px;font-weight:700;color:#0b5d84;background:#E3F3FA;border-radius:8px;padding:5px 9px}
+.fst tr.ed td[contenteditable]{cursor:text;outline:none}.fst tr.ed td[contenteditable]:focus{box-shadow:inset 0 0 0 2px #19a9d8;background:#fff!important}
+.fst td.chg,.fst .chg{background:#FFE7A3!important;box-shadow:inset 0 0 0 1px #E2B714}
+.fst tr.ed .c1{display:table-cell}.fst .enm{display:inline-block;max-width:128px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.fst .eb{font-size:11px;border:1px solid #C9D6DF;background:#fff;border-radius:6px;padding:0 3px;margin-left:3px;cursor:pointer;vertical-align:middle;line-height:18px}.fst .eb:hover{border-color:#19a9d8}
+.fst .efl{font-size:12px;border:0;background:none;cursor:pointer;width:100%;padding:0}
+.fedbar{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#031926;color:#fff;font-size:13.5px;z-index:4;border-radius:0 0 14px 14px}
+.fedbar .fb2{font-size:13px;padding:7px 12px}.fedbar .fb2:disabled{opacity:.45}
+.fpk .pkb{flex:1;overflow:auto;padding:12px}.pkt{display:flex;gap:6px;margin-bottom:10px}.pkt button{font:inherit;font-size:13px;font-weight:700;border:1px solid #C9D6DF;background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer}.pkt button.on{background:#031926;color:#fff;border-color:#031926}
+.pkf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pkf select,.pkf input{font:inherit;font-size:13px;border:1px solid #C9D6DF;border-radius:8px;padding:7px;flex:1;min-width:180px}
+.pkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.pkl button{text-align:left;font:inherit;border:1px solid #DDE4EA;background:#fff;border-radius:9px;padding:7px 9px;cursor:pointer}.pkl button:hover{border-color:#19a9d8}.pkl b{display:block;font-size:13px}.pkl small{color:#7A8794;font-size:11px}
+.pkv{background:#F4F7F9;border-radius:10px;padding:10px;font-size:13px;min-height:60px}.pkd{border-collapse:collapse;margin:8px 0;font-size:12.5px}.pkd td,.pkd th{border:1px solid #DDE4EA;padding:4px 8px;text-align:center;background:#fff}
+.pkbt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -304,7 +317,7 @@ window.panelHostClose=function(win){
   if($('fr').contentWindow===win)panelCerrar();
 };
 function recargarFicha(){try{var w=$('fr').contentWindow;if(w&&w.recargar)w.recargar();}catch(e){}}
-function cambios(){try{var w=$('fr').contentWindow;return w&&w.cuantos?w.cuantos():0}catch(e){return 0}}
+function cambios(){var n=(typeof FNEDIT!=='undefined'&&FNEDIT)?Object.keys(FNCH).length:0;try{var w=$('fr').contentWindow;return n+(w&&w.cuantos?w.cuantos():0)}catch(e){return n}}
 function modo(){return window.innerWidth<900&&vista==='grande'?'lateral':vista}
 function titulo(t){$('tit').textContent=t;}
 function panelAbrir(nombre,v){
@@ -668,7 +681,7 @@ window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr
 // Usa los mismos datos y las mismas funciones que la ficha clásica (editorCargar, marcarPagado, accionPlan, guardarDatosAlumno…).
 var FN=null,FNN='',FNED=false;
 function fnOn(){return ls('fichaNueva')!=='0';}
-function fnCargar(nombre,silencio){FNRE=-1;if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
+function fnCargar(nombre,silencio){FNRE=-1;FNEDIT=false;FNCH={};if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
   panelRpc('editorCargar',[nombre]).then(function(p){if(FNN!==nombre)return;FN=p;FNED=false;fnPintar();}).catch(function(e){if(FNN===nombre)$('fn').innerHTML='<div class="fnw"><p class="fnerr">No pude abrir la ficha: '+esc(e.message)+'</p></div>';});}
 function fnWa(n,t){return 'https://wa.me/'+(n||'')+(t?'?text='+encodeURIComponent(t):'');}
 var FNCUR=null,FNCURN='',FNPK=ls('pvK')||'curso',FNRE=-1;
@@ -726,7 +739,7 @@ function fnPintar(){
   }
   h+=fnPlanHtml(P,i);
   h+='</div>';
-  var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;
+  var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;if(FNEDIT)fnEdBar();
   if(i.enCurso&&FNCURN!==n){FNCURN=n;FNCUR=null;panelRpc('panelPlanCurso',[n]).then(function(c){if(FNN!==n)return;FNCUR=c||{nada:1};fnPintar();}).catch(function(e){FNCUR={err:e.message};if(FNN===n)fnPintar();});}
 }
 // ---- el plan, dibujado como la planilla, solo las tablas de las sesiones
@@ -740,12 +753,18 @@ function fnRegCel(r,w,sn){if(!r)return '<span class="rg0">—</span>';var ws=(r.
   var wc=av==null?'':av<2.5?'r1':av<3.2?'r2':av<4?'r3':'r4',rc=r.rpe==null?'':r.rpe>=9?'r1':r.rpe>=7?'r2':r.rpe>=5?'r3':'r4';
   var tip='Semana '+w+' · '+sn+(r.f?' · '+r.f:'')+'\nWellness: '+(r.w||[]).map(function(x,j){return WLB[j]+' '+(x==null?'–':x)}).join(' · ')+'\nRPE: '+(r.rpe==null?'–':r.rpe)+(r.com?'\n💬 '+r.com:'');
   return '<span class="rgc" title="'+esc(tip)+'">'+(av!=null?'<b class="'+wc+'">W '+av.toFixed(1).replace('.',',')+(bajo?' ⚠':'')+'</b>':'')+(r.rpe!=null?'<b class="'+rc+'">RPE '+r.rpe+'</b>':'')+(r.com?'<i>💬</i>':'')+'</span>';}
+function fnEdFila(s,si,e,ei,hayNota,Q,cls){var W=s.semanas,ch=function(c){return FNCH[e.r+':'+c]},ce=ch(s.exCol),nom=ce?ce.nombre:e.nom,fk=s.filmCol?ch(s.filmCol):null,fv=fk?!!fk.val:!!e.film;
+  var h='<tr class="ed"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom)+'"><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button></td>'
+   +'<td class="cf st">'+(s.filmCol?'<button class="efl'+(fk?' chg':'')+'" data-efl="'+si+'|'+ei+'" title="Pedirle que se filme">'+(fv?'📷':'·')+'</button>':'')+'</td>';
+  h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false" data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
+  if(hayNota){if(Q.notaCol){var o2=e.nota==null?'':String(e.nota),c2=ch(Q.notaCol);h+='<td class="cn'+(c2?' chg':'')+'" contenteditable="true" spellcheck="false" data-t="nota" data-r="'+e.r+'" data-c="'+Q.notaCol+'" data-o="'+esc(o2)+'">'+esc(c2?c2.val:o2)+'</td>';}else h+='<td class="cn"></td>';}
+  return h+'</tr>';}
 function fnAnc(hd){return /^(Foco|Carga|Kg|Peso|Tempo|Obs)/i.test(hd)?' wF':/^(Rep|RIR|RPE|Desc|Pausa)/i.test(hd)?' wR':'';}
 function fnPlanHtml(P,i){
   var hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:P,h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+(Q&&Q.titulo?' · '+esc(Q.titulo):'')+'</b>';
   if(hayCur)h+='<span class="fsw"><button data-fpk="curso"'+(k==='curso'?' class="on"':'')+'>▶ El que está haciendo</button><button data-fpk="vig"'+(k==='vig'?' class="on"':'')+'>Nuevo (arranca el '+esc(i.inicioTxt)+')</button></span>';
   var u=Q&&Q.url?Q.url:'';
-  h+='<span style="flex:1"></span><span class="fnmu" style="margin:0">Solo para mirar · para cambiar algo:</span><button class="fb2" data-fn="grande">📋 Editar en grande</button>'+(u?'<a class="fb2" href="'+esc(u)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>':'')+'</div>';
+  h+='<span style="flex:1"></span>'+(FNEDIT?'<span class="fedm">✏️ Modo edición: tocá una celda y escribí · Enter baja · Esc deshace</span><button class="fb2" data-edoff>Salir de la edición</button>':'<button class="fb2 fbok" data-edon>✏️ Editar plan</button><button class="fb2" data-fn="grande">📋 Editor anterior</button>')+(u?'<a class="fb2" href="'+esc(u)+'" target="_blank" rel="noopener">↗ Abrir en Sheets</a>':'')+'</div>';
   if(k==='curso'&&!FNCUR)return h+'<p class="fnmu" style="padding:16px">Cargando el plan que está haciendo…</p></section>';
   if(Q&&Q.err)return h+'<p class="fnerr" style="padding:16px">No pude abrir ese plan: '+esc(Q.err)+'</p></section>';
   if(!Q||!Q.sesiones||!Q.sesiones.length)return h+'<p class="fnmu" style="padding:16px">'+esc((Q&&Q.error)||'No hay sesiones para mostrar.')+'</p></section>';
@@ -757,7 +776,7 @@ function fnPlanHtml(P,i){
       +(ed?'<textarea class="frt" id="frt" rows="3" placeholder="Tu respuesta (le aparece en su app, en este ejercicio)">'+esc(x.r?x.r.t:'')+'</textarea><div class="frb"><button class="fb2 fbok" data-rsv="'+ix+'">Enviar respuesta</button><button class="fb2" data-rcn="1">Cancelar</button>'+(x.r?'<button class="fb2" data-rdl="'+ix+'">Borrar respuesta</button>':'')+'</div>'
        :(x.r?'<div class="frr"><small>💬 Tu respuesta · '+esc(x.r.f)+' · '+(x.r.v?'✓ la vio':'todavía no la vio')+'</small>'+esc(x.r.t)+'</div><button class="fl2" data-red="'+ix+'">✏️ Editar respuesta</button>':'<button class="fb2 fbok" data-red="'+ix+'">💬 Responder</button>'))+'</div>'}).join('')+'</div></details>';}
   else if(GN)h+='<p class="fnts0">📝 El alumno no dejó notas ni comentarios en este plan.</p>';
-  var S=Q.sesiones,W0=S[0].semanas,hayNota=S.some(function(s){return s.ej.some(function(e){return e.nota&&String(e.nota).trim()})});
+  var ED=FNEDIT&&FNPK2===k,S=Q.sesiones,W0=S[0].semanas,hayNota=(ED&&Q.notaCol)||S.some(function(s){return s.ej.some(function(e){return e.nota&&String(e.nota).trim()})});
   var nW=Math.max.apply(null,S.map(function(s){return s.semanas.length}));
   var cls=function(wi,xi,hd){return 'w'+(wi%2)+(wi===cur?' cur':'')+(xi===0?' wb':'')+fnAnc(hd);};
   h+='<div class="fsc"><table class="fst"><thead><tr><th class="c0 st"></th><th class="c1 st"></th><th class="cf st"></th>';
@@ -766,7 +785,8 @@ function fnPlanHtml(P,i){
   S.forEach(function(s,si){var W=s.semanas,tot=W.reduce(function(a,w){return a+w.length},0),tag='';
     if(G&&G.ult&&G.ult.s===si&&G.ult.w-1===cur)tag='<span class="tg tgok">✓ hecha'+(G.ult.fTxt?' el '+esc(G.ult.fTxt):'')+'</span>';else if(G&&G.prox&&G.prox.s===si&&G.prox.w-1===cur)tag='<span class="tg tgpr">▶ le toca</span>';
     h+='<tr class="sh"><th class="c0 st"></th><th class="c1 st">'+esc(s.nombre)+tag+'</th><th class="cf st" title="Filmar">📷</th>'+W.map(function(w,wi){return w.map(function(x,xi){return '<th class="'+cls(wi,xi,x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+(hayNota?'<th class="cn"></th>':'')+'</tr>';
-    s.ej.forEach(function(e){var si0=si;
+    s.ej.forEach(function(e,ei){var si0=si;
+      if(ED&&!e.texto){h+=fnEdFila(s,si,e,ei,hayNota,Q,cls);return;}
       if(e.texto){h+='<tr class="tx"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" colspan="1">'+esc(e.nom)+'</td><td class="cf st"></td><td colspan="'+(tot+(hayNota?1:0))+'"></td></tr>';return;}
       h+='<tr><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" title="'+esc(e.nom)+'">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf st">'+(e.film?'📷':'')+'</td>'
         +W.map(function(w,wi){return w.map(function(x,xi){var v=(e.v[wi]||[])[xi];v=v==null?'':v;var nt=/^Rep/i.test(x.h)&&NK[(wi+1)+'|'+si+'|'+e.cod],kk=/^(Carga|Kg)/i.test(x.h)?fnKg(GN,si,e,wi,v):'';return '<td title="'+esc(nt?'📝 '+nt.t:(kk?v+' · '+kk.replace(/<[^>]+>/g,' '):v))+'" class="'+cls(wi,xi,x.h)+(nt?' hn':'')+(kk?' hk':'')+'">'+esc(v)+kk+(nt?'<i class="nmk">📝</i>':'')+'</td>'}).join('')}).join('')
@@ -775,6 +795,7 @@ function fnPlanHtml(P,i){
     if(REG)h+='<tr class="rg"><td class="c0 st"></td><td class="c1 st">📋 Registro del alumno</td><td class="cf st"></td>'+W.map(function(w,wi){return '<td colspan="'+w.length+'" class="'+(wi===cur?'cur ':'')+'wb">'+fnRegCel(REG[(wi+1)+'-'+si],wi+1,s.nombre)+'</td>'}).join('')+(hayNota?'<td class="cn"></td>':'')+'</tr>';
   });
   h+='</tbody></table></div>';
+  if(ED)h+='<div class="fedbar" id="fnEdBar"><b></b><span style="flex:1"></span><button class="fb2" data-ed0>Descartar</button><button class="fb2 fbok" data-eg>💾 Guardar cambios</button></div>';
   return h+'</section>';
 }
 
@@ -803,7 +824,7 @@ $('fn').addEventListener('click',function(e){var rb=e.target.closest('[data-red]
     if(rb.dataset.rsv!==undefined&&!txt.trim()){aviso('Escribí la respuesta.');return;}
     rb.disabled=true;rb.textContent='Enviando…';
     panelRpc('panelResponder',[FNN,A.plan,x.k,txt]).then(function(r){x.r=r;FNRE=-1;fnPintar();aviso(r?'✅ Listo: le va a aparecer en su app la próxima vez que entre.':'Respuesta borrada.');}).catch(function(z){rb.disabled=false;rb.textContent='Enviar respuesta';aviso(z.message);});return;}
-  var pk=e.target.closest('[data-fpk]');if(pk){FNPK=pk.dataset.fpk;ls('pvK',FNPK);fnPintar();return;}var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
+  var pk=e.target.closest('[data-fpk]');if(pk&&FNEDIT){if(!fnEdSalir())return;}if(pk){FNPK=pk.dataset.fpk;ls('pvK',FNPK);fnPintar();return;}var t=e.target.closest('[data-fn]');if(!t||t.tagName==='FORM')return;var f=t.dataset.fn,n=FNN;
   if(f==='volver'){ls('fichaNueva','0');fnSync();panelAbrir(n,'lateral');return;}
   if(f==='editar'){FNED=!FNED;fnPintar();return;}
   if(f==='pleg'){ls('fnPleg',ls('fnPleg')==='1'?'0':'1');fnPintar();return;}
@@ -890,6 +911,74 @@ $('sol').addEventListener('change',function(e){var t=e.target;
   if(t.dataset.ssel!==undefined)solSet(+t.dataset.ssel,t.value);
   if(t.dataset.snot!==undefined){var x=SOL.L[+t.dataset.snot],v=t.value;panelRpc('panelSolNotas',[x.r,x.n,v]).then(function(){x.notas=v;aviso('✓ Notas guardadas.');}).catch(function(z){aviso(z.message)});}});
 $('sol').addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('scer'))SOLCER=e.target.open;},true);
+// ===================== v12: ✏️ EDITOR DEL PLAN EN LA FICHA (tabla completa editable) =====================
+var FNEDIT=false,FNCH={},FNCAT=null,FNMET=null,FNPK2=null;
+function fnPlanAct(){var i=(FN||{}).info||{},k=i.enCurso&&FNPK==='curso'?'curso':'vig';return {k:k,Q:k==='curso'?FNCUR:FN};}
+function fnNch(){return Object.keys(FNCH).length;}
+function fnEdBar(){var n=fnNch(),b=$('fnEdBar');if(!b)return;b.querySelector('b').textContent=n?n+' cambio'+(n===1?'':'s')+' sin guardar':'Sin cambios';b.querySelector('[data-eg]').disabled=!n;b.querySelector('[data-ed0]').disabled=!n;}
+function fnEdEntrar(){var A=fnPlanAct();if(!A.Q||!A.Q.sesiones){aviso('Esperá a que cargue el plan.');return;}FNEDIT=true;FNCH={};FNPK2=A.k;fnPintar();
+  if(!FNCAT)panelRpc('editorCatalogo',[]).then(function(c){FNCAT=c}).catch(function(){});if(!FNMET)panelRpc('editorMetodos',[]).then(function(m){FNMET=m}).catch(function(){});}
+function fnEdSalir(forzar){if(!forzar&&fnNch()&&!confirm('Tenés '+fnNch()+' cambios sin guardar. ¿Salir y perderlos?'))return false;FNEDIT=false;FNCH={};fnPintar();return true;}
+function fnEdGuardar(){var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]});if(!L.length)return;
+  cargando('Guardando '+L.length+' cambio'+(L.length===1?'':'s')+' en su planilla…');
+  panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(n){aviso('✅ Guardé '+n+' cambio'+(n===1?'':'s')+' en el plan de '+FNN+'. Lo va a ver en su app la próxima vez que entre.');FNEDIT=false;FNCH={};if(A.k==='curso'){FNCURN='';}fnCargar(FNN,true);})
+  .catch(function(e){aviso('No se guardó: '+e.message)}).finally(listo);}
+// celda editable: guarda el cambio si difiere del original
+function fnEdCel(td){var r=+td.dataset.r,c=+td.dataset.c,o=td.dataset.o,v=td.textContent.replace(/\u00a0/g,' ').trim(),k=r+':'+c,t=td.dataset.t||'v';
+  if(v===o)delete FNCH[k];else FNCH[k]={t:t,r:r,c:c,val:v};td.classList.toggle('chg',v!==o);fnEdBar();}
+function fnEdSes(si){return fnPlanAct().Q.sesiones[si];}
+// --- ventana para cambiar el ejercicio o aplicar un método
+function fnEdPick(si,ei,tab){var s=fnEdSes(si),e=s.ej[ei];
+  if(!FNCAT||!FNMET){cargando('Cargando el catálogo y los métodos…');Promise.all([FNCAT?FNCAT:panelRpc('editorCatalogo',[]),FNMET?FNMET:panelRpc('editorMetodos',[])]).then(function(x){FNCAT=x[0];FNMET=x[1];listo();fnEdPick(si,ei,tab)}).catch(function(z){listo();aviso(z.message)});return;}
+  var cats=[];FNCAT.forEach(function(x){if(cats.indexOf(x[0])<0)cats.push(x[0])});cats.sort();
+  var nn=sinTilde(e.nom),act=(FNCAT.filter(function(x){return sinTilde(x[1])===nn})[0]||[])[0]||'';
+  var fams=[];FNMET.forEach(function(x){if(fams.indexOf(x[2])<0)fams.push(x[2])});
+  var m=document.createElement('div');m.className='modal fpk';
+  m.innerHTML='<div class="box" style="width:min(720px,96vw);height:min(640px,92vh)"><div class="hd"><span>'+esc(e.cod)+' · '+esc(e.nom)+'</span><button data-x>✕ Cerrar</button></div><div class="pkb">'
+   +'<div class="pkt"><button data-tab="ej">🔁 Cambiar ejercicio</button><button data-tab="met">🧩 Método o paquete</button></div>'
+   +'<div data-p="ej"><div class="pkf"><select data-cat><option value="">Todas las categorías</option>'+cats.map(function(c){return '<option'+(c===act?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><input data-q placeholder="Buscar ejercicio…"></div><div class="pkl" data-l></div></div>'
+   +'<div data-p="met"><div class="pkf"><select data-fam><option value="">Todas las familias</option>'+fams.map(function(f){return '<option>'+esc(f)+'</option>'}).join('')+'</select><select data-met></select></div><div class="pkv" data-v></div>'
+   +'<div class="pkbt"><button class="b1" data-ap>Aplicar a '+esc(e.cod)+'</button><button class="b2" data-apej>Aplicar y cambiar el ejercicio</button></div></div></div></div>';
+  document.body.appendChild(m);
+  var Q=function(s){return m.querySelector(s)};
+  var tabSel=function(t){m.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});m.querySelectorAll('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==t});if(t==='ej')Q('[data-q]').focus();};
+  var lista=function(){var c=Q('[data-cat]').value,q=sinTilde(Q('[data-q]').value),L=FNCAT.filter(function(x){return (!c||x[0]===c)&&(!q||sinTilde(x[1]).indexOf(q)>=0)}).slice(0,200);
+    Q('[data-l]').innerHTML=L.length?L.map(function(x){var i=FNCAT.indexOf(x);return '<button data-ce="'+i+'"><b>'+esc(x[1])+'</b><small>'+esc(x[0])+(x[2]?' · ▶ video':'')+'</small></button>'}).join(''):'<p class="smu">No hay ejercicios con ese filtro.</p>';};
+  var mets=function(){var f=Q('[data-fam]').value;Q('[data-met]').innerHTML='<option value="">— elegí un método —</option>'+FNMET.map(function(x,i){return (!f||x[2]===f)?'<option value="'+i+'">'+esc(x[1])+' · '+esc(x[3])+'</option>':''}).join('');prev();};
+  var prev=function(){var v=Q('[data-met]').value;if(v===''){Q('[data-v]').innerHTML='<p class="smu">Elegí la familia y el método para ver la dosificación de cada semana.</p>';return;}var x=FNMET[+v];
+    Q('[data-v]').innerHTML='<b>'+esc(x[1])+'</b><small class="smu"> · '+esc(x[2])+' · '+esc(x[4])+' · '+esc(x[5])+'</small><table class="pkd"><tr><th></th><th>S</th><th>Rep</th><th>RIR</th><th>Foco</th><th>Carga</th></tr>'+x[6].map(function(w,i){return '<tr><td>Sem '+(i+1)+'</td>'+w.map(function(y){return '<td>'+esc(y)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+(x[7]?'<p class="smu">'+esc(x[7])+'</p>':'');};
+  var cerrar=function(){m.remove()};
+  var aplicar=function(){var v=Q('[data-met]').value;if(v===''){aviso('Elegí un método.');return false;}var x=FNMET[+v],n=0;
+    s.semanas.forEach(function(w,wi){var dw=x[6][Math.min(wi,x[6].length-1)];w.forEach(function(col,ci){var k=/^S$/i.test(col.h)?0:/^Rep/i.test(col.h)?1:/^(RIR|RPE)/i.test(col.h)?2:/^Foco/i.test(col.h)?3:/^(Carga|Kg|%)/i.test(col.h)?4:-1;if(k<0)return;
+      var val=String(dw[k]==null?'':dw[k]),o=String((e.v[wi]||[])[ci]==null?'':(e.v[wi]||[])[ci]),kk=e.r+':'+col.c;if(val===o)delete FNCH[kk];else{FNCH[kk]={t:'v',r:e.r,c:col.c,val:val};n++;}});});
+    var A=fnPlanAct().Q;if(A.notaCol&&x[7]&&!String(e.nota||'').trim()){FNCH[e.r+':'+A.notaCol]={t:'nota',r:e.r,c:A.notaCol,val:x[7]};n++;}
+    aviso('🧩 '+x[1]+' aplicado a '+e.cod+(n?' ('+n+' celdas). Revisalo y tocá Guardar.':' (ya tenía esa dosificación).'));return true;};
+  m.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;
+    if(t.dataset.x!==undefined){cerrar();return;}
+    if(t.dataset.tab){tabSel(t.dataset.tab);return;}
+    if(t.dataset.ce!==undefined){var x=FNCAT[+t.dataset.ce];FNCH[e.r+':'+s.exCol]={t:'ej',r:e.r,c:s.exCol,nombre:x[1],link:x[2]||''};e._nom=x[1];e._link=x[2]||'';cerrar();fnPintar();aviso('🔁 '+e.cod+' → '+x[1]+'. Tocá Guardar para dejarlo en su plan.');return;}
+    if(t.dataset.ap!==undefined){if(aplicar()){cerrar();fnPintar();}return;}
+    if(t.dataset.apej!==undefined){if(aplicar()){fnPintar();tabSel('ej');}return;}});
+  Q('[data-cat]').onchange=lista;Q('[data-q]').oninput=lista;Q('[data-fam]').onchange=mets;Q('[data-met]').onchange=prev;
+  lista();mets();tabSel(tab||'ej');
+}
+// --- eventos de la tabla en modo edición
+$('fn').addEventListener('input',function(e){var td=e.target.closest('td[data-r]');if(td)fnEdCel(td);});
+$('fn').addEventListener('keydown',function(e){var td=e.target.closest('td[data-r]');if(!td)return;
+  if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){if(e.key==='Enter'&&e.shiftKey)return;e.preventDefault();var tr=td.parentElement,idx=[].indexOf.call(tr.children,td),dir=e.key==='ArrowUp'?'previousElementSibling':'nextElementSibling',x=tr[dir];
+    while(x){var c=x.children[idx];if(c&&c.dataset&&c.dataset.r){c.focus();var rg=document.createRange();rg.selectNodeContents(c);var sl=getSelection();sl.removeAllRanges();sl.addRange(rg);return;}x=x[dir];}}
+  if(e.key==='Escape'){td.textContent=td.dataset.o;fnEdCel(td);td.blur();}});
+$('fn').addEventListener('focusin',function(e){var td=e.target.closest('td[data-r]');if(td){setTimeout(function(){var rg=document.createRange();rg.selectNodeContents(td);var sl=getSelection();sl.removeAllRanges();sl.addRange(rg);},0);}});
+$('fn').addEventListener('paste',function(e){var td=e.target.closest('td[data-r]');if(!td)return;e.preventDefault();var t=(e.clipboardData||window.clipboardData).getData('text').replace(/[\r\n\t]+/g,' ');document.execCommand('insertText',false,t);});
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-edon],[data-edoff],[data-eg],[data-ed0],[data-efl],[data-epk]');if(!t)return;e.stopPropagation();
+  if(t.dataset.edon!==undefined){fnEdEntrar();return;}
+  if(t.dataset.edoff!==undefined){fnEdSalir();return;}
+  if(t.dataset.eg!==undefined){fnEdGuardar();return;}
+  if(t.dataset.ed0!==undefined){if(confirm('¿Descartar los '+fnNch()+' cambios?')){FNCH={};fnPintar();}return;}
+  if(t.dataset.efl!==undefined){var q=t.dataset.efl.split('|'),s=fnEdSes(+q[0]),ej=s.ej[+q[1]],A=fnPlanAct().Q,k=ej.r+':'+s.filmCol,o=!!ej.film,act=FNCH[k]?!!FNCH[k].val:o;
+    if(!act===o)delete FNCH[k];else FNCH[k]={t:'film',r:ej.r,c:s.filmCol,ex:s.exCol,val:!act,tel:A.telFilmar||''};t.textContent=!act?'📷':'·';t.classList.toggle('chg',!act!==o);fnEdBar();return;}
+  if(t.dataset.epk!==undefined){var p2=t.dataset.epk.split('|');fnEdPick(+p2[0],+p2[1],p2[2]);return;}
+},true);
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
