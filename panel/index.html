@@ -192,6 +192,7 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .tdrop button{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-radius:8px;padding:7px 10px;cursor:pointer}.tdrop button:hover,.tdrop button.on{background:#123a52}.tdrop b{display:block;font-size:13.5px}.tdrop small{color:var(--mu);font-size:11.5px}.tdrop p{color:var(--mu);padding:8px;margin:0}
 body.conTnav .app{height:calc(100% - 102px)}
 
+.fst .tg{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:6px}.fst .tgok{background:#1d9e75;color:#fff}.fst .tgpr{background:#F5D76E;color:#5C4400}
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -640,7 +641,7 @@ function fnPintar(){
     +(i.modalidad==='Presencial'?'<span class="ch pr">Presencial</span>':'<span class="ch">Online</span>')
     +(i.estado&&i.estado!=='Activo'?'<span class="ch ama">'+esc(i.estado)+'</span>':'')
     +(i.real?'<span class="ch ok">REAL · lo ve el alumno</span>':'<span class="ch gr">prueba</span>')
-    +'<span class="ch '+pc+'">💳 '+esc(i.pago||'—')+'</span>'+(planTxt?'<span class="ch">📋 '+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span>':'')+'</div></div>'
+    +'<span class="ch '+pc+'">💳 '+esc(i.pago||'—')+'</span>'+(fnProg(i)?'<span class="ch">🏋️ '+fnProg(i).n+' de '+fnProg(i).obj+' entrenos</span>':'')+(fnProg(i)&&fnProg(i).ult?'<span class="ch">📍 Va por '+esc(fnSesTxt(fnProg(i).ult,fnProg(i)))+'</span>'+(i.vence?'<span class="ch">📋 vence '+esc(i.vence)+'</span>':''):(planTxt?'<span class="ch">📋 '+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span>':''))+'</div></div>'
     +'<button class="fnx" data-fn="pleg">'+(pleg?'▾ Mostrar la ficha':'▴ Achicar la ficha')+'</button><button class="fnx" data-fn="volver" title="Volver a la ficha clásica">Ficha clásica</button></div>';
   if(i.bit&&i.bit.length&&!pleg)h+='<section class="fc fbit"><div class="fcl">📌 Tené en cuenta</div>'+i.bit.map(function(b){return '<p>'+esc(b)+'</p>'}).join('')+'</section>';
   if(!pleg){
@@ -648,7 +649,12 @@ function fnPintar(){
   // plan
   h+='<section class="fc"><div class="fcl">📋 Plan</div><b class="fbig">'+(P.url?'<a href="'+esc(P.url)+'" target="_blank" rel="noopener">'+esc(P.titulo||'Plan')+'</a>':esc(P.error||'Sin plan vigente'))+'</b>'
     +(P.plantilla?'<small class="fnmu">'+esc(P.plantilla)+'</small>':'')
-    +(planTxt?'<div class="fpr"><div class="fbar"><i style="width:'+pct+'%"></i></div><span>'+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span></div>':'')
+    +(function(){var g=fnProg(i);if(!g)return planTxt?'<div class="fpr"><div class="fbar"><i style="width:'+pct+'%"></i></div><span>'+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</span></div>':'';
+       var pp=g.obj?Math.min(100,Math.round(g.n*100/g.obj)):0;
+       return '<div class="fpr"><div class="fbar"><i style="width:'+pp+'%"></i></div><span><b>'+g.n+' de '+g.obj+' entrenos</b>'+(i.enCurso?' (plan que está haciendo)':'')+'</span></div>'
+        +'<p class="fnmu">'+(g.ult?'✓ Última: <b>'+esc(fnSesTxt(g.ult,g))+'</b>'+(g.ult.fTxt?' · el '+esc(g.ult.fTxt):''):'Todavía no completó ninguna sesión en la app')+'</p>'
+        +(g.prox?'<p class="fnmu">▶ Le toca: <b>'+esc(fnSesTxt(g.prox,g))+'</b></p>':'')
+        +(planTxt&&!i.enCurso?'<p class="fnmu">🗓 Por calendario: '+esc(planTxt)+(i.vence?' · vence '+esc(i.vence):'')+'</p>':'');})()
     +(i.enCurso?'<p class="fcur">▶ Está haciendo <a href="'+esc(i.enCurso.u)+'" target="_blank" rel="noopener">'+esc(i.enCurso.n)+'</a>. El nuevo arranca el '+esc(i.inicioTxt)+'.</p>':'')
     +(i.sig?'<p class="fnmu">⏭ Le toca después: <b>'+esc(i.sig)+'</b></p>':'')
     +'<p class="fnmu">'+((i.compartido&&i.compartido.length)?'✅ Compartido con '+esc(i.compartido.join(', ')):'<span class="rojo2">⚠ No compartido</span> · <button class="fl" data-fn="compartir">🔗 Compartir ahora</button>')+'</p></section>';
@@ -681,9 +687,11 @@ function fnPintar(){
   h+=fnPlanHtml(P,i);
   h+='</div>';
   var sc=$('fn').scrollTop;$('fn').innerHTML=h;$('fn').scrollTop=sc;
-  if(i.enCurso&&FNPK==='curso'&&FNCURN!==n){FNCURN=n;FNCUR=null;panelRpc('panelPlanCurso',[n]).then(function(c){if(FNN!==n)return;FNCUR=c||{nada:1};fnPintar();}).catch(function(e){FNCUR={err:e.message};if(FNN===n)fnPintar();});}
+  if(i.enCurso&&FNCURN!==n){FNCURN=n;FNCUR=null;panelRpc('panelPlanCurso',[n]).then(function(c){if(FNN!==n)return;FNCUR=c||{nada:1};fnPintar();}).catch(function(e){FNCUR={err:e.message};if(FNN===n)fnPintar();});}
 }
 // ---- el plan, dibujado como la planilla, solo las tablas de las sesiones
+function fnProg(i){var g=i.enCurso?(FNCUR&&FNCUR.prog):i.prog;return g||null;}
+function fnSesTxt(o,g){if(!o)return '';var sn=(g.ses&&g.ses[o.s])||('Sesión '+(o.s+1));return 'Semana '+o.w+' · '+sn;}
 function fnAnc(hd){return /^(Foco|Carga|Kg|Peso|Tempo|Obs)/i.test(hd)?' wF':/^(Rep|RIR|RPE|Desc|Pausa)/i.test(hd)?' wR':'';}
 function fnPlanHtml(P,i){
   var hayCur=!!i.enCurso,k=hayCur&&FNPK==='curso'?'curso':'vig',Q=k==='curso'?FNCUR:P,h='<section class="fpl"><div class="fplh"><b>📋 '+(k==='curso'?'Plan que está haciendo':'Plan')+'</b>';
@@ -693,15 +701,16 @@ function fnPlanHtml(P,i){
   if(k==='curso'&&!FNCUR)return h+'<p class="fnmu" style="padding:16px">Cargando el plan que está haciendo…</p></section>';
   if(Q&&Q.err)return h+'<p class="fnerr" style="padding:16px">No pude abrir ese plan: '+esc(Q.err)+'</p></section>';
   if(!Q||!Q.sesiones||!Q.sesiones.length)return h+'<p class="fnmu" style="padding:16px">'+esc((Q&&Q.error)||'No hay sesiones para mostrar.')+'</p></section>';
-  var cur=k==='vig'&&!hayCur?(+i.semana||0)-1:-1;
+  var G=k==='curso'?(FNCUR&&FNCUR.prog):(hayCur?null:i.prog),cur=G?((G.ult||G.prox)?(G.ult||G.prox).w-1:-1):(k==='vig'&&!hayCur?(+i.semana||0)-1:-1);
   var S=Q.sesiones,W0=S[0].semanas,hayNota=S.some(function(s){return s.ej.some(function(e){return e.nota&&String(e.nota).trim()})});
   var nW=Math.max.apply(null,S.map(function(s){return s.semanas.length}));
   var cls=function(wi,xi,hd){return 'w'+(wi%2)+(wi===cur?' cur':'')+(xi===0?' wb':'')+fnAnc(hd);};
   h+='<div class="fsc"><table class="fst"><thead><tr><th class="c0 st"></th><th class="c1 st"></th><th class="cf st"></th>';
-  for(var wi=0;wi<nW;wi++){var w=(S.find(function(s){return s.semanas[wi]})||S[0]).semanas[wi]||[];h+='<th colspan="'+w.length+'" class="wk w'+(wi%2)+(wi===cur?' cur':'')+' wb">Semana '+(wi+1)+(wi===cur?' · ahora':'')+'</th>';}
+  for(var wi=0;wi<nW;wi++){var w=(S.find(function(s){return s.semanas[wi]})||S[0]).semanas[wi]||[];h+='<th colspan="'+w.length+'" class="wk w'+(wi%2)+(wi===cur?' cur':'')+' wb">Semana '+(wi+1)+(wi===cur?' · en curso':'')+'</th>';}
   h+=(hayNota?'<th class="cn">Aclaraciones</th>':'')+'</tr></thead><tbody>';
-  S.forEach(function(s){var W=s.semanas,tot=W.reduce(function(a,w){return a+w.length},0);
-    h+='<tr class="sh"><th class="c0 st"></th><th class="c1 st">'+esc(s.nombre)+'</th><th class="cf st" title="Filmar">📷</th>'+W.map(function(w,wi){return w.map(function(x,xi){return '<th class="'+cls(wi,xi,x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+(hayNota?'<th class="cn"></th>':'')+'</tr>';
+  S.forEach(function(s,si){var W=s.semanas,tot=W.reduce(function(a,w){return a+w.length},0),tag='';
+    if(G&&G.ult&&G.ult.s===si&&G.ult.w-1===cur)tag='<span class="tg tgok">✓ hecha'+(G.ult.fTxt?' el '+esc(G.ult.fTxt):'')+'</span>';else if(G&&G.prox&&G.prox.s===si&&G.prox.w-1===cur)tag='<span class="tg tgpr">▶ le toca</span>';
+    h+='<tr class="sh"><th class="c0 st"></th><th class="c1 st">'+esc(s.nombre)+tag+'</th><th class="cf st" title="Filmar">📷</th>'+W.map(function(w,wi){return w.map(function(x,xi){return '<th class="'+cls(wi,xi,x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+(hayNota?'<th class="cn"></th>':'')+'</tr>';
     s.ej.forEach(function(e){
       if(e.texto){h+='<tr class="tx"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" colspan="1">'+esc(e.nom)+'</td><td class="cf st"></td><td colspan="'+(tot+(hayNota?1:0))+'"></td></tr>';return;}
       h+='<tr><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" title="'+esc(e.nom)+'">'+(e.link?'<a href="'+esc(e.link)+'" target="_blank" rel="noopener">'+esc(e.nom)+'</a>':esc(e.nom))+'</td><td class="cf st">'+(e.film?'📷':'')+'</td>'
