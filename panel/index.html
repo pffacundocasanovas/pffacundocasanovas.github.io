@@ -615,6 +615,8 @@ function fnPintar(){
   if(i.bit&&i.bit.length)h+='<section class="fc fbit"><div class="fcl">📌 Tené en cuenta</div>'+i.bit.map(function(b){return '<p>'+esc(b)+'</p>'}).join('')+'</section>';
   // pago
   h+='<section class="fc"><div class="fcl">💳 Pago de '+esc(i.mes||'este mes')+'</div><div class="fpg"><span class="ch '+pc+' big">'+esc(i.pago||'—')+'</span><span class="fnmu">'+esc(i.precio||'sin precio')+(i.ventana?' · paga del '+esc(i.ventana):'')+(i.ajuste?' · ajuste '+esc(i.ajuste):'')+'</span></div>';
+  if(i.aviso)h+='<p class="fnmu" style="margin:-2px 0 8px">👁 Vio el aviso de pago en la app'+(i.aviso.n>1?' '+i.aviso.n+' veces (primera '+esc(i.aviso.p)+' · última '+esc(i.aviso.u)+')':' el '+esc(i.aviso.u))+'</p>';
+  else if(/Vencido|Pendiente/.test(i.pago))h+='<p class="fnmu" style="margin:-2px 0 8px">👁 Este mes todavía no vio ningún aviso de pago en la app.</p>';
   if(i.estado==='Activo')h+=/Pagado/.test(i.pago)?'<button class="fb fbw" data-fn="anularPago">↩️ Deshacer el pago de '+esc(i.mes)+'</button>':'<button class="fb fbp" data-fn="marcarPagado">✅ Marcar '+esc(i.mes)+' como pagado</button>';
   h+='<button class="fb" data-fn="accionPago">💳 Registrar otro pago</button></section>';
   // whatsapp
