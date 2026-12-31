@@ -679,7 +679,7 @@ $('fn').addEventListener('submit',function(e){e.preventDefault();var F=e.target,
   var d={rm:{rmSq:g('rmSq'),rmDl:g('rmDl'),rmBp:g('rmBp'),rmOtros:g('rmOtros')},modalidad:g('mod'),precio:g('precio'),moneda:g('moneda'),ventana:v,ajuste:g('ajuste'),estado:g('estado'),frec:g('frec'),obj:F.elements.obj.value,objDet:g('objdet'),sexo:g('sexo'),email:g('email'),wspRaw:g('wsp'),notas:F.elements.notas.value,nac:g('nac')};
   cargando('Guardando…');panelRpc('guardarDatosAlumno',[FNN,d]).then(function(){aviso('✅ Datos guardados.');panelRpc('construirInicio',[]).catch(function(){});INI=null;FNED=false;fnCargar(FNN,true);}).catch(function(x){aviso(x.message)}).finally(listo);});
 function fnSync(){$('tFN').classList.toggle('on',fnOn());$('tFN').textContent=fnOn()?'✨ Ficha nueva: sí':'✨ Probar ficha nueva';}
-$('tFN').onclick=function(){if(cambios()){aviso('Guardá o descartá los cambios antes.');return;}ls('fichaNueva',fnOn()?'0':'1');fnSync();if(actual)panelAbrir(actual,'lateral');};
+$('tFN').onclick=function(){if(cambios()){aviso('Guardá o descartá los cambios antes.');return;}ls('fichaNueva',fnOn()?'0':'1');ls('pvAncho','0');fnSync();if(actual){PVN='';panelAbrir(actual,'lateral');}};
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
