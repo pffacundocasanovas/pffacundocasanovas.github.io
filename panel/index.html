@@ -691,8 +691,9 @@ window.addEventListener('resize',function(){if(actual&&vista==='lateral'&&!$('fr
 // Usa los mismos datos y las mismas funciones que la ficha clásica (editorCargar, marcarPagado, accionPlan, guardarDatosAlumno…).
 var FN=null,FNN='',FNED=false;
 function fnOn(){return ls('fichaNueva')!=='0';}
+var FNTRAS='';
 function fnCargar(nombre,silencio){FNRE=-1;FNEDIT=FNSEGUIR&&FNN===nombre;FNSEGUIR=false;FNCH={};if(FNN!==nombre||!silencio)FNCURN='';FNN=nombre;if(!silencio){$('fn').innerHTML='<div class="fnw"><p class="fnmu" style="padding:30px 4px">Cargando la ficha de '+esc(nombre)+'…</p></div>';}
-  panelRpc('editorCargar',[nombre]).then(function(p){if(FNN!==nombre)return;FN=p;FNED=false;fnPintar();}).catch(function(e){if(FNN===nombre)$('fn').innerHTML='<div class="fnw"><p class="fnerr">No pude abrir la ficha: '+esc(e.message)+'</p></div>';});}
+  panelRpc('editorCargar',[nombre]).then(function(p){if(FNN!==nombre)return;if(FNTRAS&&p&&p.id&&p.id!==FNTRAS){FNPK='vig';FNAUTO='vig';aviso('✅ Plan nuevo creado: '+(p.titulo||'')+'. Te lo abrí en modo edición; abajo, en 📚, tenés los planes anteriores para comparar.');}FNTRAS='';FN=p;FNED=false;fnPintar();}).catch(function(e){if(FNN===nombre)$('fn').innerHTML='<div class="fnw"><p class="fnerr">No pude abrir la ficha: '+esc(e.message)+'</p></div>';});}
 function fnWa(n,t){return 'https://wa.me/'+(n||'')+(t?'?text='+encodeURIComponent(t):'');}
 var FNCUR=null,FNCURN='',FNPK=ls('pvK')||'curso',FNRE=-1;
 function fnPintar(){
@@ -855,6 +856,7 @@ $('fn').addEventListener('click',function(e){var rb=e.target.closest('[data-red]
   if(f==='imprimir'){cargando('Armando el documento… (puede tardar unos segundos)');panelRpc('generarDocImprimir',[n]).then(function(r){aviso('✅ Listo: quedó en su carpeta.');window.open(r.url,'_blank');}).catch(function(x){aviso(x.message)}).finally(listo);return;}
   if(f==='plantilla'){var nom=prompt('Nombre de la plantilla nueva (el plan del alumno no se toca):','');if(!nom||!nom.trim())return;var asig=confirm('¿Querés que '+n+' muestre este nombre de plantilla?\n\nAceptar = sí · Cancelar = no');
     cargando('Guardando la plantilla…');panelRpc('guardarPlanComoPlantilla',[n,nom.trim(),asig]).then(function(cl){aviso('✅ Plantilla guardada: '+cl+'.');PLS=null;fnCargar(n,true);}).catch(function(x){aviso(x.message)}).finally(listo);return;}
+  if(f==='accionPlan')FNTRAS=(FN&&FN.id)||'x';
   fnAccion(f).catch(function(){});   // accionPlan, accionPago, accionAjustar, accionRM, accionSemanas, registroAlumno → abren su ventana acá
 });
 $('fn').addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('fnts'))ls('fnNotas',e.target.open?'1':'0');},true);
@@ -1069,7 +1071,7 @@ function fnAntCargar(n,forzar){if(FNANT&&FNANT.n===n&&!forzar)return;FNANT={n:n,
   panelRpc('panelPlanesAnt',[n]).then(function(L){if(!FNANT||FNANT.n!==n)return;FNANT.L=L;fnPintar();var q=L.slice(0,3);
     (function sig(){if(!q.length||!FNANT||FNANT.n!==n)return;var x=q.shift();panelRpc('panelPlanLeer',[n,x.id]).then(function(p){if(FNANT&&FNANT.n===n){FNANT.P[x.id]=p;fnPintar();}}).catch(function(e){if(FNANT&&FNANT.n===n){FNANT.P[x.id]={err:e.message};fnPintar();}}).finally(sig);})();})
   .catch(function(e){if(FNANT&&FNANT.n===n){FNANT.err=e.message;fnPintar();}});}
-function fnAntPlanes(){if(!FNANT||!FNANT.L)return [];return FNANT.L.filter(function(x){var p=FNANT.P[x.id];return p&&p.sesiones;}).map(function(x){return {x:x,p:FNANT.P[x.id]}});}
+function fnAntPlanes(){if(!FNANT||!FNANT.L)return [];var pre=[],i=(FN||{}).info||{};if(i.enCurso&&FNCUR&&FNCUR.sesiones&&fnPlanAct().k==='vig')pre.push({x:{id:FNCUR.id},p:FNCUR});return pre.concat(FNANT.L.filter(function(x){var p=FNANT.P[x.id];return p&&p.sesiones&&!(FNCUR&&x.id===FNCUR.id);}).map(function(x){return {x:x,p:FNANT.P[x.id]}}));}
 // lo que hizo en un ejercicio dentro de un plan: la semana más fuerte (no descarga) y los kilos máximos que anotó
 function fnEjEn(p,nom){var nn=fnNorm(nom),out=null;(p.sesiones||[]).forEach(function(s,si){s.ej.forEach(function(e){if(out||e.texto||fnNorm(e.nom)!==nn)return;
   var best=null;s.semanas.forEach(function(w,wi){var g=function(re){var j=-1;w.forEach(function(c,k){if(j<0&&re.test(c.h))j=k});return j<0?'':String((e.v[wi]||[])[j]||'').trim();};
@@ -1080,11 +1082,13 @@ function fnHistTip(nom){var A=fnAntPlanes();if(!A.length)return '';var l=A.slice
   return l.length?'\n\nEn planes anteriores:\n'+l.join('\n'):'\n\nNo estaba en los planes anteriores.';}
 function fnAntHtml(){var n=FNN,h='<section class="fant"><div class="fplh"><b>📚 Planes anteriores</b><span class="fnmu" style="margin:0">Para decidir el plan nuevo con contexto: qué hizo en cada ejercicio y cuánto levantó.</span><span style="flex:1"></span>';
   if(!FNANT||FNANT.n!==n)return h+'<button class="fb2 fbok" data-antld>📚 Ver los planes anteriores</button></div></section>';
-  if(FNANT.err)return h+'</div><p class="fnerr" style="padding:12px">No pude cargarlos: '+esc(FNANT.err)+'</p></section>';
-  if(!FNANT.L)return h+'</div><p class="fnmu" style="padding:12px">Buscando sus planes anteriores en sus carpetas…</p></section>';
-  if(!FNANT.L.length)return h+'</div><p class="fnmu" style="padding:12px">No encontré planes anteriores en sus carpetas.</p></section>';
+  var abierto=ls('fnAntOpen')!=='0',tg='<button class="fb2" data-antpl>'+(abierto?'▴ Ocultar':'▾ Mostrar')+'</button>';
+  if(!abierto)return h+tg+'</div></section>';
+  if(FNANT.err)return h+tg+'</div><p class="fnerr" style="padding:12px">No pude cargarlos: '+esc(FNANT.err)+'</p></section>';
+  if(!FNANT.L)return h+tg+'</div><p class="fnmu" style="padding:12px">Buscando sus planes anteriores en sus carpetas…</p></section>';
+  if(!FNANT.L.length)return h+tg+'</div><p class="fnmu" style="padding:12px">No encontré planes anteriores en sus carpetas.</p></section>';
   var L=FNANT.L.slice(0,3);
-  h+='<span class="fsw"><button data-antv="res"'+(FNANTV==='res'?' class="on"':'')+'>📊 Resumen por ejercicio</button>'+L.map(function(x){var p=FNANT.P[x.id];return '<button data-antv="'+esc(x.id)+'"'+(FNANTV===x.id?' class="on"':'')+'>'+esc(x.n.replace(/^Planificaci[oó]n/i,'Plan'))+(p?'':' ⏳')+'</button>'}).join('')+'</span></div>';
+  h+='<span class="fsw"><button data-antv="res"'+(FNANTV==='res'?' class="on"':'')+'>📊 Resumen por ejercicio</button>'+L.map(function(x){var p=FNANT.P[x.id];return '<button data-antv="'+esc(x.id)+'"'+(FNANTV===x.id?' class="on"':'')+'>'+esc(x.n.replace(/^Planificaci[oó]n/i,'Plan'))+(p?'':' ⏳')+'</button>'}).join('')+'</span>'+tg+'</div>';
   if(FNANTV!=='res'){var p=FNANT.P[FNANTV];if(!p)return h+'<p class="fnmu" style="padding:12px">Cargando ese plan…</p></section>';if(p.err)return h+'<p class="fnerr" style="padding:12px">'+esc(p.err)+'</p></section>';
     return h+fnPlanHtml(null,{},{Q:p})+'</section>';}
   // resumen: los ejercicios del plan que estás mirando/editando, y qué hizo en cada uno en los planes anteriores
@@ -1099,8 +1103,9 @@ function fnAntHtml(){var n=FNN,h='<section class="fant"><div class="fplh"><b>�
       +'<td>'+(seg>=2?'<span class="tg2 w">⚠ '+(seg+1)+' planes seguidos</span>':seg===1?'<span class="tg2">2 seguidos</span>':'<span class="tg2 n">nuevo</span>')+'</td><td>'+(tr?tr+' kg':'')+'</td></tr>';});
   h+='</tbody></table></div><p class="fnmu" style="padding:8px 12px">"Semana más fuerte" = la última semana que no es descarga. ⚠ = el ejercicio se repite hace 3 planes o más: quizás conviene variarlo. ↑ ↓ = kilos máximos que anotó, comparado con el plan anterior. En el editor, pasá el mouse por el nombre de un ejercicio para ver esto mismo.</p></section>';
   return h;}
-$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-antld],[data-antv]');if(!t)return;e.stopPropagation();
-  if(t.dataset.antld!==undefined){fnAntCargar(FNN);return;}
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-antld],[data-antv],[data-antpl]');if(!t)return;e.stopPropagation();
+  if(t.dataset.antpl!==undefined){ls('fnAntOpen',ls('fnAntOpen')==='0'?'1':'0');fnPintar();return;}
+  if(t.dataset.antld!==undefined){ls('fnAntOpen','1');fnAntCargar(FNN);return;}
   FNANTV=t.dataset.antv;ls('fnAntV',FNANTV==='res'?'res':'');fnPintar();},true);
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
