@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#031926">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Panel Facu">
 <title>Panel del entrenador · Facundo Casanovas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -201,6 +208,24 @@ body.conTnav .app{height:calc(100% - 102px)}
 .frb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.fnn .fb2{margin-top:8px}.fbok{background:#19a9d8!important;color:#031926!important;border-color:#19a9d8!important}
 .frr{margin-top:8px;background:#E8F6FB;border-left:3px solid #19a9d8;border-radius:6px;padding:6px 8px;font-size:13px;white-space:pre-wrap}.frr small{display:block;color:#0b5d84;font-weight:700;font-size:11px;margin-bottom:2px}
 .fl2{font:inherit;font-size:12px;font-weight:700;background:none;border:0;color:#0b5d84;cursor:pointer;padding:4px 0 0}
+.nb{background:#E8643C;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px}
+.slk{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.sbd{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:10px;overflow-x:auto;align-items:start}
+.scol{background:#E3EAF0;border-radius:14px;padding:8px;min-height:120px}.scolh{padding:4px 4px 8px}.scolh b{font-size:13.5px}.scolh small{display:block;color:#7A8794;font-size:11.5px;margin-top:2px}
+.nb2{background:#031926;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;margin-left:6px;font-weight:700}
+.sc{background:#fff;border:1px solid #DDE4EA;border-radius:12px;padding:9px 10px;margin-bottom:7px;cursor:pointer}.sc:hover{border-color:#19a9d8}.sc.on{border-color:#19a9d8;box-shadow:0 0 0 2px #19a9d855}
+.sch{display:flex;align-items:baseline;gap:8px}.sch b{flex:1;font-size:13.5px}.sch small{font-size:11px;color:#7A8794;white-space:nowrap}
+.sc small{display:block;margin-top:2px;font-size:11.5px}.snt{color:#6B4E16}
+.sbs{display:flex;flex-direction:column;gap:5px;margin-top:8px}.sb{font:inherit;font-size:12px;font-weight:700;text-align:center;border:1px solid #C9D6DF;background:#fff;color:#1F2D3D;border-radius:9px;padding:7px 8px;cursor:pointer;text-decoration:none}
+.sb.sp{background:#19a9d8;border-color:#19a9d8;color:#031926}
+.scer{margin-top:14px;background:#fff;border:1px solid #DDE4EA;border-radius:14px;padding:8px 12px}.scer summary{cursor:pointer;font-weight:700;font-size:13px;color:#516170}
+.sgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-top:8px}.sc.mini{margin:0;padding:6px 9px}.sc.mini b{font-size:12.5px}
+.sdw{background:#fff;border:2px solid #19a9d8;border-radius:14px;padding:12px 14px;margin-top:14px}.sdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sdh h3{margin:0;font-size:17px}
+.sdh select{font:inherit;font-size:12.5px;padding:4px;border:1px solid #C9D6DF;border-radius:8px;margin-left:4px}
+.snot{display:block;width:100%;box-sizing:border-box;margin-top:3px;font:inherit;font-size:13px;border:1px solid #C9D6DF;border-radius:8px;padding:6px;color:#1F2D3D}
+.sdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px}.sdg small{color:#7A8794;font-size:11px;font-weight:700}.sdg p{margin:1px 0 6px;font-size:13px;white-space:pre-wrap}
+@media (max-width:900px){.sbd{grid-template-columns:1fr}}
+
 .err{color:#ff8a7a;font-size:13px;font-weight:600;min-height:18px}
 @media (max-width:900px){.lado{width:100%;border:0}.app.ed .lado{display:none}.app:not(.ed) .cuerpo{display:none}.top b{max-width:110px}.tabs button{padding:7px 8px}}
 </style>
@@ -223,13 +248,13 @@ body.conTnav .app{height:calc(100% - 102px)}
     <span class="sp"></span>
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
-  <div class="tnav" id="tnav" hidden><div class="nav nav2"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></div><div class="tsel"><button id="tPrev" title="Alumno anterior">‹</button><input id="tq" type="search" placeholder="🔎 Alumno…" autocomplete="off"><button id="tNext" title="Alumno siguiente">›</button><div class="tdrop" id="tl" hidden></div></div><button id="tLat" class="tlat" title="Ver el menú y los alumnos en una barra a la izquierda">⇥ Barra lateral</button></div>
+  <div class="tnav" id="tnav" hidden><div class="nav nav2"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></div><div class="tsel"><button id="tPrev" title="Alumno anterior">‹</button><input id="tq" type="search" placeholder="🔎 Alumno…" autocomplete="off"><button id="tNext" title="Alumno siguiente">›</button><div class="tdrop" id="tl" hidden></div></div><button id="tLat" class="tlat" title="Ver el menú y los alumnos en una barra a la izquierda">⇥ Barra lateral</button></div>
   <div class="app" id="app">
-    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos</div><div class="lista" id="lista"></div></div>
+    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos</div><div class="lista" id="lista"></div></div>
     <div class="cuerpo">
       <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
       <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe><div id="fn" hidden></div><div id="pv" hidden><div class="pvh"><span id="pvSel"></span><span style="flex:1"></span><button id="pvAnc" title="Ocultar o mostrar la ficha">⇤ Ancho</button><a id="pvAbr" target="_blank" rel="noopener">↗ Abrir en Sheets</a></div><iframe id="fpv" title="Plan del alumno (solo para mirar)"></iframe></div>
-      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><div class="vista" id="sem" hidden></div><div class="vista" id="ren" hidden></div><div class="vista" id="pls" hidden></div><div class="vista" id="ejs" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
+      <div class="menu" id="menu" hidden></div><div class="ini" id="ini" hidden></div><div class="vista" id="sem" hidden></div><div class="vista" id="ren" hidden></div><div class="vista" id="sol" hidden></div><div class="vista" id="pls" hidden></div><div class="vista" id="ejs" hidden></div><iframe id="fa" hidden title="Panel del entrenador (app)" style="z-index:3;background:#031926"></iframe>
       <div class="carga" id="carga" hidden>Cargando…</div>
     </div>
   </div>
@@ -265,7 +290,7 @@ function abrirModal(html,t,w,h){
   m.querySelector('span').textContent=t||'';m.querySelector('button').onclick=function(){cerrarModal(m)};
   $('modales').appendChild(m);m.querySelector('iframe').srcdoc=conShim(html);
 }
-function cerrarModal(m){m.remove();if(actual&&!enMenu){if(!$('fn').hidden&&FNN)fnCargar(FNN,true);else recargarFicha();}}
+function cerrarModal(m){m.remove();if(!$('sol').hidden){abrirSol(true);return;}if(actual&&!enMenu){if(!$('fn').hidden&&FNN)fnCargar(FNN,true);else recargarFicha();}}
 window.panelHostClose=function(win){
   var fs=document.querySelectorAll('.modal iframe');
   for(var i=0;i<fs.length;i++)if(fs[i].contentWindow===win){cerrarModal(fs[i].closest('.modal'));return;}
@@ -399,7 +424,7 @@ function abrirApp(rehacer){
 }
 $('bApp').onclick=function(){abrirApp(false)};
 // ===================== v5: navegación, 🗓 Mi semana, 🧱 Plantillas, 🏋️ Ejercicios =====================
-var VISTAS=['sem','ren','pls','ejs'],VOLVER='';
+var VISTAS=['sem','ren','sol','pls','ejs'],VOLVER='';
 function ocultarVistas(){VISTAS.forEach(function(v){$(v).hidden=true});document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('on')});}
 function navOn(id){document.querySelectorAll('.nav button[data-v="'+id+'"]').forEach(function(b){b.classList.add('on')});}
 function abrirVista(id,tit){
@@ -551,7 +576,7 @@ $('ejs').addEventListener('submit',function(e){e.preventDefault();var f=e.target
 
 // ---------- navegación ----------
 document.querySelectorAll('.nav').forEach(function(nv){nv.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.v;
-  if(v==='fa')abrirApp(false);else if(v==='ini')abrirIni(false);else if(v==='sem')abrirSem('');else if(v==='ren')abrirRen(false);else if(v==='pls')abrirPls(false);else if(v==='ejs')abrirEjs(false);else if(v==='menu')$('bMenu').onclick();
+  if(v==='fa')abrirApp(false);else if(v==='ini')abrirIni(false);else if(v==='sem')abrirSem('');else if(v==='ren')abrirRen(false);else if(v==='sol')abrirSol(false);else if(v==='pls')abrirPls(false);else if(v==='ejs')abrirEjs(false);else if(v==='menu')$('bMenu').onclick();
   if(window.innerWidth<900)$('app').classList.add('ed');});});
 window.addEventListener('resize',function(){if(!$('sem').hidden&&SEM)pintarSem();});
 // ===================== v6: 🔁 RENOVACIONES DE LA SEMANA =====================
@@ -795,6 +820,57 @@ $('tq').addEventListener('blur',function(){setTimeout(function(){$('tl').hidden=
 function tMover(d){if(!AL.length)return;var ns=AL.map(tNombre),i=ns.indexOf(actual);i=i<0?(d>0?0:ns.length-1):(i+d+ns.length)%ns.length;tElegir(ns[i]);}
 $('tPrev').onclick=function(){tMover(-1)};$('tNext').onclick=function(){tMover(1)};
 $('tLat').onclick=function(){ls('panelLado','1');ladoAplicar();};
+// ===================== v11: 📝 SOLICITUDES DE INGRESO (etapas) =====================
+var SOL=null,SOLV=-1,SOLCER=false;
+var SOLCOL=[['Nueva','🆕 Nuevas','Escribile y mandale los datos de pago'],['Contactada','💳 Datos de pago enviados','Esperando que pague la seña o el total'],['Pagó','✅ Pagaron','Mandale el link de la agenda'],['Videollamada','📅 Videollamada','Después de la llamada, dale el alta']];
+function abrirSol(forzar){if(!abrirVista('sol','Solicitudes'))return;if(SOL&&!forzar){pintarSol();return;}cargando('Cargando las solicitudes…');
+  panelRpc('panelSolLista',[]).then(function(r){SOL=r;pintarSol();solBadge();}).catch(function(e){aviso('No pude cargar las solicitudes: '+e.message)}).finally(listo);}
+function solBadge(){var n=SOL?SOL.L.filter(function(x){return x.e==='Nueva'}).length:0;document.querySelectorAll('.nav button[data-v="sol"]').forEach(function(b){b.innerHTML='📝 Solicitudes'+(n?' <b class="nb">'+n+'</b>':'');});}
+function solCard(x){var i=SOL.L.indexOf(x),dd=x.dias==null?'':x.dias===0?'hoy':x.dias===1?'ayer':'hace '+x.dias+' días',viejo=x.e!=='Empezó'&&x.e!=='No avanzó'&&x.e!=='Histórico'&&x.dias>2;
+  var b='';
+  if(x.e==='Nueva')b=(x.wa?'<a class="sb" href="'+esc(x.wa)+'" target="_blank" rel="noopener">💬 Escribir</a>':'')+(x.waPago?'<a class="sb sp" data-spago="'+i+'" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Mandar datos de pago</a>':'');
+  else if(x.e==='Contactada')b=(x.waPago?'<a class="sb" href="'+esc(x.waPago)+'" target="_blank" rel="noopener">💳 Reenviar datos</a>':'')+'<button class="sb sp" data-sest="'+i+'|Pagó">✅ Pagó</button>';
+  else if(x.e==='Pagó')b=x.waAgenda?'<a class="sb sp" data-sagen="'+i+'" href="'+esc(x.waAgenda)+'" target="_blank" rel="noopener">📅 Mandar link de agenda</a>':'<span class="smu">Sin WhatsApp cargado</span>';
+  else if(x.e==='Videollamada')b='<button class="sb sp" data-salta="'+i+'">➕ Dar de alta</button>'+(x.waAgenda?'<a class="sb" href="'+esc(x.waAgenda)+'" target="_blank" rel="noopener">📅 Reenviar agenda</a>':'');
+  return '<div class="sc'+(SOLV===i?' on':'')+'" data-sv="'+i+'"><div class="sch"><b>'+esc(x.n)+'</b>'+(dd?'<small class="'+(viejo?'rojo':'')+'">'+dd+'</small>':'')+'</div>'
+    +'<small class="smu">'+[x.ob,x.pais||x.ciudad,x.edad?x.edad+' años':'',x.o].filter(String).map(esc).join(' · ')+'</small>'
+    +(x.parq==='Revisar'?'<small class="rojo">⚠ Revisar riesgo cardíaco (PAR-Q)</small>':'')+(x.notas?'<small class="snt">📝 '+esc(x.notas)+'</small>':'')
+    +(b?'<div class="sbs">'+b+'</div>':'')+'</div>';}
+function pintarSol(){
+  var R=SOL,h='<div class="phd"><h2>📝 Solicitudes de ingreso</h2><span class="smu">El link de la agenda se manda recién cuando pagó (seña o total).</span><span style="flex:1"></span><button class="b2" data-sre="1">↻</button></div>';
+  if(R.pc&&R.pc.mes){var M=R.pc.mes,T=function(k){return M[k]||0};h+='<p class="smu" style="margin:-4px 0 10px">📍 Este mes en tu link de Instagram: <b>'+T('visita')+'</b> visitas · <b>'+T('entrenar')+'</b> tocaron Entrenar · <b>'+T('formulario')+'</b> fueron al formulario · <b>'+T('hablar primero')+'</b> prefirieron hablar</p>';}
+  h+='<div class="slk">'+(R.url?'<button class="b2" data-scp="'+esc(R.url)+'">📋 Copiar link del formulario</button>':'')+(R.pcUrl?'<button class="b2" data-scp="https://pffacundocasanovas.github.io">📋 Copiar link de Instagram</button>':'')+'<a class="b2" href="'+esc(R.agenda)+'" target="_blank" rel="noopener">📅 Ver mi agenda</a></div>';
+  h+='<div class="sbd">';
+  SOLCOL.forEach(function(c){var L=R.L.filter(function(x){return x.e===c[0]});
+    h+='<div class="scol"><div class="scolh"><b>'+c[1]+'</b><span class="nb2">'+L.length+'</span><small>'+c[2]+'</small></div>'+(L.length?L.map(solCard).join(''):'<p class="smu" style="padding:8px 4px">—</p>')+'</div>';});
+  h+='</div>';
+  var cer=R.L.filter(function(x){return ['Empezó','No avanzó','Histórico'].indexOf(x.e)>=0});
+  h+='<details class="scer"'+(SOLCER?' open':'')+'><summary>Cerradas: '+cer.filter(function(x){return x.e==='Empezó'}).length+' empezaron · '+cer.filter(function(x){return x.e==='No avanzó'}).length+' no avanzaron · '+cer.filter(function(x){return x.e==='Histórico'}).length+' históricas</summary><div class="sgr">'+cer.slice(0,150).map(function(x){var i=SOL.L.indexOf(x);return '<div class="sc mini'+(SOLV===i?' on':'')+'" data-sv="'+i+'"><b>'+esc(x.n)+'</b><small class="smu">'+esc(x.e)+' · '+esc(x.f)+(x.alumno?' · alumno: '+esc(x.alumno):'')+'</small></div>'}).join('')+'</div></details>';
+  h+='<div id="sdet"></div>';
+  var sc=$('sol').scrollTop;$('sol').innerHTML=h;$('sol').scrollTop=sc;if(SOLV>=0)solDet();
+}
+function solDet(){var x=SOL.L[SOLV];if(!x)return;var d=$('sdet');d.innerHTML='<div class="sdw"><p class="smu">Cargando la solicitud de '+esc(x.n)+'…</p></div>';
+  panelRpc('solFicha',[x.r]).then(function(f){var v=f.v,c=f.cab,skip={0:1,1:1,2:1,3:1,35:1,37:1},h='<div class="sdw"><div class="sdh"><h3>'+esc(v[3])+'</h3><small class="smu">'+esc(v[0])+' · '+esc(v[1])+'</small><span style="flex:1"></span>'
+      +'<label class="smu">Etapa <select data-ssel="'+SOLV+'">'+SOL.est.map(function(e){return '<option'+(e===x.e?' selected':'')+'>'+e+'</option>'}).join('')+'</select></label><button class="b2" data-scl="1">✕</button></div>'
+      +(v[30]==='Revisar'?'<p class="rojo" style="font-weight:700">⚠ Respondió SÍ en alguna pregunta del cuestionario de riesgo cardíaco. Revisalo antes de empezar.</p>':'')
+      +'<label class="smu" style="display:block;margin:6px 0 10px">Tus notas<textarea class="snot" data-snot="'+SOLV+'" rows="2">'+esc(v[35]||'')+'</textarea></label><div class="sdg">';
+    c.forEach(function(k,i){if(skip[i]||!String(v[i]||'').trim())return;h+='<div><small>'+esc(k)+'</small><p>'+esc(v[i])+'</p></div>';});
+    d.innerHTML=h+'</div></div>';d.scrollIntoView({behavior:'smooth',block:'nearest'});}).catch(function(e){d.innerHTML='<p class="rojo">'+esc(e.message)+'</p>'});}
+function solSet(i,est){var x=SOL.L[i];cargando('Guardando…');return panelRpc('panelSolEstado',[x.r,x.n,est]).then(function(r){SOL=r;SOLV=SOL.L.findIndex(function(y){return y.r===x.r});pintarSol();solBadge();}).catch(function(e){aviso(e.message);pintarSol();}).finally(listo);}
+$('sol').addEventListener('click',function(e){var t=e.target.closest('[data-sre],[data-scp],[data-spago],[data-sagen],[data-sest],[data-salta],[data-scl],[data-sv]');if(!t)return;
+  if(t.dataset.sre){SOLV=-1;abrirSol(true);return;}
+  if(t.dataset.scp){try{navigator.clipboard.writeText(t.dataset.scp);aviso('✓ Copiado: '+t.dataset.scp);}catch(x){prompt('Copiá el link:',t.dataset.scp);}return;}
+  if(t.dataset.spago!==undefined){var i=+t.dataset.spago;setTimeout(function(){solSet(i,'Contactada');},300);return;}   // abre WhatsApp y la pasa a "Datos de pago enviados"
+  if(t.dataset.sagen!==undefined){var j=+t.dataset.sagen;setTimeout(function(){solSet(j,'Videollamada');},300);return;}
+  if(t.dataset.sest){e.preventDefault();var q=t.dataset.sest.split('|');if(q[1]==='Pagó'&&!confirm('¿'+SOL.L[+q[0]].n+' ya pagó la seña o el total?'))return;solSet(+q[0],q[1]);return;}
+  if(t.dataset.salta!==undefined){var a=SOL.L[+t.dataset.salta];cargando('Abriendo el alta…');panelRpc('panelSolAlta',[a.r]).catch(function(x){aviso(x.message)}).finally(listo);return;}
+  if(t.dataset.scl){SOLV=-1;pintarSol();return;}
+  if(t.dataset.sv!==undefined&&!e.target.closest('a,button')){SOLV=+t.dataset.sv;pintarSol();}
+});
+$('sol').addEventListener('change',function(e){var t=e.target;
+  if(t.dataset.ssel!==undefined)solSet(+t.dataset.ssel,t.value);
+  if(t.dataset.snot!==undefined){var x=SOL.L[+t.dataset.snot],v=t.value;panelRpc('panelSolNotas',[x.r,x.n,v]).then(function(){x.notas=v;aviso('✓ Notas guardadas.');}).catch(function(z){aviso(z.message)});}});
+$('sol').addEventListener('toggle',function(e){if(e.target.classList&&e.target.classList.contains('scer'))SOLCER=e.target.open;},true);
 
 function cargarLista(){$('lista').innerHTML='<p style="color:#9fc3d6;padding:10px">Cargando alumnos…</p>';panelRpc('listaAlumnos',[]).then(function(l){AL=l||[];pintar();}).catch(function(e){$('lista').innerHTML='<p class="err" style="padding:10px">'+esc(e.message)+'</p>'});}
 function salir(msg){AUTH=null;try{localStorage.removeItem('panelAuth')}catch(e){}$('vApp').hidden=true;$('vLogin').hidden=false;$('lerr').textContent=msg||'';}
@@ -805,8 +881,9 @@ $('entrar').onclick=function(){
   AUTH={e:e,p:p};$('entrar').disabled=true;$('entrar').textContent='Entrando…';
   panelRpc('panelHola',[]).then(function(r){guardar(AUTH);iniciar(r);}).catch(function(x){$('lerr').textContent=x.message;AUTH=null;}).finally(function(){$('entrar').disabled=false;$('entrar').textContent='Entrar';});
 };
-function iniciar(r){try{fnSync()}catch(e){}if(r&&r.url)URLSH=r.url;else panelRpc('panelHola',[]).then(function(x){URLSH=x&&x.url||''}).catch(function(){});$('vLogin').hidden=true;$('vApp').hidden=false;pintarMenu();cargarLista();ladoAplicar();abrirApp();}
+function iniciar(r){setTimeout(function(){if(!SOL)panelRpc('panelSolLista',[]).then(function(x){SOL=x;solBadge();}).catch(function(){});},2500);try{fnSync()}catch(e){}if(r&&r.url)URLSH=r.url;else panelRpc('panelHola',[]).then(function(x){URLSH=x&&x.url||''}).catch(function(){});$('vLogin').hidden=true;$('vApp').hidden=false;pintarMenu();cargarLista();ladoAplicar();abrirApp();}
 window.addEventListener('beforeunload',function(ev){if(cambios()){ev.preventDefault();ev.returnValue='';}});
+if('serviceWorker' in navigator)try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 (function(){var m=location.search.match(/[?&]e=([A-Za-z0-9]+)/);AUTH=leer();if(AUTH){iniciar();return;}if(m)$('lk').value=m[1];$('vLogin').hidden=false;})();
 </script>
 </body>
