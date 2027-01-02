@@ -264,6 +264,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .flk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#0F6E8C;cursor:pointer;text-align:left}.fcats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:#5F6B76;margin-bottom:6px}
 .ffrm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:14px;padding:12px;margin-bottom:12px}.ffrm input,.ffrm select{font:inherit;font-size:13px;padding:7px;border:1px solid #C9D6DF;border-radius:8px}.ffrm [name=concepto]{flex:1;min-width:200px}.ffrm [name=monto]{width:110px}.ffrm label{font-size:12.5px;display:flex;gap:4px;align-items:center}
 .renl{display:block;padding:6px 2px;border-top:1px solid #EEF1F4;font-size:13px}.renf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.renf input[type=datetime-local]{font:inherit;font-size:13px;padding:6px;border:1px solid #C9D6DF;border-radius:8px}.renpr{background:#FFF8E6;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px}.renpr div{padding:3px 0}
+.sag{background:#EAF2FB;border-left:3px solid #4A7FBF;border-radius:6px;padding:4px 6px;margin:0 0 5px;font-size:12px;line-height:1.3}.sag.vc{background:#E6F4EA;border-left-color:#2A9D8F}.sag a{color:#1F2D3D;text-decoration:none}.sag small{display:block;color:#5F6B76;font-size:11px}.sag .sagm{display:inline-block;margin-top:3px;font-weight:700;color:#0F6E8C}
 .frm{margin:12px 0}.frmt{padding:10px 12px 6px;font-size:13px}.fant-sc{overflow-x:auto}.frm2 td,.frm2 th{text-align:center;white-space:nowrap}.frm2 td:first-child,.frm2 th:first-child,.frm2 td:nth-child(3){text-align:left}.frmn{margin:0;padding:10px 12px;font-size:13px;background:#FFF6E0;color:#6B3A00}
 .frs{border-collapse:collapse;font-size:12.5px;width:100%;font-family:Arial,Helvetica,sans-serif}.frs th,.frs td{border:1px solid #DDE4EA;padding:6px 8px;text-align:left;vertical-align:top}
 .frs thead th{background:#A4C2F4;font-size:12px}.frs tr.frsS td{background:#EEF2F5;font-weight:800;font-size:12px;color:#516170}.frs td small{display:block}
@@ -492,13 +493,19 @@ function semVacia(prev){
   return d;
 }
 function abrirSem(lunes){if(!abrirVista('sem','Mi semana'))return;cargando('Cargando tu semana…');
-  panelRpc('semanaCargar',[lunes||'']).then(function(r){SEM=r;SEMD=r.d||semVacia(r.prev);SEMDIA=r.hoy>=0?r.hoy:0;pintarSem();}).catch(function(e){aviso('No pude cargar la semana: '+e.message)}).finally(listo);}
+  panelRpc('semanaCargar',[lunes||'']).then(function(r){SEM=r;SEMD=r.d||semVacia(r.prev);SEMDIA=r.hoy>=0?r.hoy:0;SEMAG=null;pintarSem();semAgCargar(r.lunes);}).catch(function(e){aviso('No pude cargar la semana: '+e.message)}).finally(listo);}
 function semGuardar(){clearTimeout(SEMT);$('semEst')&&($('semEst').textContent='Guardando…');SEMT=setTimeout(function(){
   panelRpc('semanaGuardar',[SEM.lunes,SEMD]).then(function(h){var e=$('semEst');if(e)e.textContent='✓ Guardado '+h.slice(11);}).catch(function(e){var x=$('semEst');if(x)x.textContent='⚠ No se guardó';aviso('No pude guardar: '+e.message)});},900);}
 function semCuenta(){var t=0,h=0;SEMD.obj.forEach(function(o){t++;if(o.ok)h++});SEMD.cats.forEach(function(c){c.dias.forEach(function(L){L.forEach(function(x){t++;if(x.ok)h++})})});SEMD.pend.forEach(function(p){t++;if(p.ok)h++});return [h,t];}
 function semItem(x,ruta){return '<li class="tk'+(x.ok?' ok':'')+'"><input type="checkbox" data-ck="'+ruta+'"'+(x.ok?' checked':'')+' aria-label="Hecho"><span data-ed="'+ruta+'" title="Tocá para editar">'+esc(x.t)+'</span><button class="tx" data-del="'+ruta+'" aria-label="Quitar">×</button></li>';}
 function semRuta(r){var p=r.split('.'),L;if(p[0]==='obj')L=SEMD.obj;else if(p[0]==='pend')L=SEMD.pend;else L=SEMD.cats[+p[1]].dias[+p[2]];return {L:L,i:+p[p.length-1]};}
 function semAgregadas(){var s={};SEMD.cats.forEach(function(c){c.dias.forEach(function(L){L.forEach(function(x){s[x.t]=1})})});return s;}
+// v19: 📅 agenda de Google Calendar dentro de Mi semana
+var SEMAG=null;
+function semAgCargar(l){SEMAG={l:l,c:1};panelRpc('semanaAgenda',[l]).then(function(a){if(!SEM||SEM.lunes!==l)return;SEMAG={l:l,a:a};if(!$('sem').hidden)pintarSem();}).catch(function(e){if(!SEM||SEM.lunes!==l)return;SEMAG={l:l,err:e.message};if(!$('sem').hidden)pintarSem();});}
+function semAgCel(i){if(!SEMAG||SEMAG.c)return '<span class="smu">…</span>';if(SEMAG.err)return i===0?'<span class="rojo" style="font-size:11px">⚠</span>':'';
+  return SEMAG.a.filter(function(e){return e.dia===i}).map(function(e){var vc=!!e.meet,who=e.inv.map(function(g){return (g.al?'🏋️ ':g.sol?'📝 ':'')+esc(g.n)}).join(', ');
+    return '<div class="sag'+(vc?' vc':'')+'"><a href="'+esc(e.url)+'" target="_blank" rel="noopener" title="Abrir en Google Calendar"><b>'+(e.todo?'Todo el día':esc(e.hi)+'–'+esc(e.hf))+'</b> '+esc(e.t)+'</a>'+(who?'<small>'+who+'</small>':'')+(vc?'<a class="sagm" href="'+esc(e.meet)+'" target="_blank" rel="noopener">📹 Entrar a Meet</a>':'')+'</div>';}).join('');}
 function pintarSem(){
   var r=SEM,d=SEMD,c=semCuenta(),pct=c[1]?Math.round(c[0]*100/c[1]):0,mob=window.innerWidth<900;
   var h='<div class="shd"><div class="snav"><button data-sw="-1" aria-label="Semana anterior">‹</button><div><b>Semana del '+r.dias[0]+' al '+r.dias[6]+'</b>'+(r.hoy>=0?'<small>esta semana</small>':'')+'</div><button data-sw="1" aria-label="Semana siguiente">›</button>'+(r.hoy<0?'<button class="sh" data-sw="0">Ir a esta semana</button>':'')+'</div>'
@@ -512,6 +519,7 @@ function pintarSem(){
   if(mob)h+='<div class="sdt">'+DIAS.map(function(n,i){return '<button data-dia="'+i+'"'+(i===SEMDIA?' class="on"':'')+'>'+n.slice(0,3)+'<small>'+r.dias[i]+'</small></button>'}).join('')+'</div>';
   var cols=mob?[SEMDIA]:[0,1,2,3,4,5,6];
   h+='<div class="swrap"><table class="sg"><thead><tr><th class="scat"></th>'+cols.map(function(i){return '<th class="'+(i===r.hoy?'hoy':'')+'">'+DIAS[i]+'<small>'+r.dias[i]+'</small></th>'}).join('')+'</tr></thead><tbody>';
+  h+='<tr class="sagr"><th class="scat">📅 Agenda'+(SEMAG&&SEMAG.err?'<small class="rojo" style="display:block;font-weight:400;white-space:normal">'+esc(SEMAG.err)+'</small>':'<small style="display:block;font-weight:400">Google Calendar</small>')+'</th>'+cols.map(function(i){return '<td class="'+(i===r.hoy?'hoy':'')+'">'+semAgCel(i)+'</td>'}).join('')+'</tr>';
   d.cats.forEach(function(ct,ci){h+='<tr><th class="scat">'+esc(ct.n)+'</th>'+cols.map(function(i){return '<td class="'+(i===r.hoy?'hoy':'')+'"><ul class="tl">'+ct.dias[i].map(function(x,k){return semItem(x,'c.'+ci+'.'+i+'.'+k)}).join('')+'</ul><input class="sadd" data-add="c.'+ci+'.'+i+'" placeholder="+"></td>'}).join('')+'</tr>';});
   h+='<tr class="schk"><th class="scat">Check diario</th>'+cols.map(function(i){return '<td class="'+(i===r.hoy?'hoy':'')+'"><label><input type="checkbox" data-dck="'+i+'"'+(d.check[i]?' checked':'')+'> listo</label></td>'}).join('')+'</tr></tbody></table></div>';
   h+='<div class="sgrid2"><section class="scard"><h3>📌 Pendientes (sin día)</h3><ul class="tl">'+d.pend.map(function(p,i){return semItem(p,'pend.'+i)}).join('')+'</ul><input class="sadd" data-add="pend" placeholder="+ Agregar pendiente (Enter)"></section>'
