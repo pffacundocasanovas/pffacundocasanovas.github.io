@@ -937,7 +937,7 @@ function fnPlanHtml(P,i,ov){
   h+=(hayNota?'<th class="cn">Aclaraciones</th>':'')+'</tr></thead><tbody>';
   S.forEach(function(s,si){var W=s.semanas,tot=W.reduce(function(a,w){return a+w.length},0),tag='';
     if(G&&G.ult&&G.ult.s===si&&G.ult.w-1===cur)tag='<span class="tg tgok">✓ hecha'+(G.ult.fTxt?' el '+esc(G.ult.fTxt):'')+'</span>';else if(G&&G.prox&&G.prox.s===si&&G.prox.w-1===cur)tag='<span class="tg tgpr">▶ le toca</span>';
-    h+='<tr class="sh"><th class="c0 st"></th><th class="c1 st">'+esc(s.nombre)+tag+(ED?'<button class="eb" data-eej="'+si+'" title="Agregar un ejercicio al final de esta sesión, en el último bloque">➕ ejercicio</button><button class="eb" data-ebl="'+si+'" title="Agregar un bloque nuevo al final de esta sesión">➕ bloque</button>':'')+'</th><th class="cf st" title="Filmar">📷</th>'+W.map(function(w,wi){return w.map(function(x,xi){return '<th class="'+cls(wi,xi,x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+(hayNota?'<th class="cn"></th>':'')+'</tr>';
+    h+='<tr class="sh"><th class="c0 st"></th><th class="c1 st">'+esc(s.nombre)+tag+(ED?'<button class="eb" data-epr="s|'+si+'" title="Progresión o rellenar en todos los ejercicios de esta sesión">📈</button><button class="eb" data-eej="'+si+'" title="Agregar un ejercicio al final de esta sesión, en el último bloque">➕ ejercicio</button><button class="eb" data-ebl="'+si+'" title="Agregar un bloque nuevo al final de esta sesión">➕ bloque</button>':'')+'</th><th class="cf st" title="Filmar">📷</th>'+W.map(function(w,wi){return w.map(function(x,xi){return '<th class="'+cls(wi,xi,x.h)+'">'+esc(x.h)+'</th>'}).join('')}).join('')+(hayNota?'<th class="cn"></th>':'')+'</tr>';
     s.ej.forEach(function(e,ei){var si0=si;
       if(ED&&!e.texto){h+=fnEdFila(s,si,e,ei,hayNota,Q,cls);return;}
       if(e.texto){h+='<tr class="tx"><td class="c0 st">'+esc(e.cod)+'</td><td class="c1 st" colspan="1">'+esc(e.nom)+'</td><td class="cf st"></td><td colspan="'+(tot+(hayNota?1:0))+'"></td></tr>';return;}
@@ -949,7 +949,7 @@ function fnPlanHtml(P,i,ov){
   });
   h+='</tbody></table></div>';
   if(ov)h=h.replace(/<button class="fb2 fbok" data-red="[^"]*">💬 Responder<\/button>/g,'').replace(/<button class="fl2" data-red="[^"]*">[^<]*<\/button>/g,'');
-  if(ED)h+='<div class="fedbar" id="fnEdBar"><b></b><span style="flex:1"></span><button class="fb2" data-ed0>Descartar</button><button class="fb2 fbok" data-eg>💾 Guardar cambios</button></div>';
+  if(ED)h+='<div class="fedbar" id="fnEdBar"><b></b><button class="fb2" data-eun hidden></button><span style="flex:1"></span><button class="fb2" data-eprp="1" title="Progresión o rellenar en todos los ejercicios del plan">📈 Progresión a todo el plan</button><button class="fb2" data-ed0>Descartar</button><button class="fb2 fbok" data-eg>💾 Guardar cambios</button></div>';
   return h+'</section>';
 }
 
@@ -1073,13 +1073,13 @@ $('sol').addEventListener('toggle',function(e){if(e.target.classList&&e.target.c
 var FNEDIT=false,FNCH={},FNCAT=null,FNMET=null,FNPK2=null;
 function fnPlanAct(){var i=(FN||{}).info||{},k=i.enCurso&&FNPK==='curso'?'curso':'vig';return {k:k,Q:k==='curso'?FNCUR:FN};}
 function fnNch(){return Object.keys(FNCH).length;}
-function fnEdBar(){var n=fnNch(),b=$('fnEdBar');if(!b)return;b.querySelector('b').textContent=n?n+' cambio'+(n===1?'':'s')+' sin guardar':'Sin cambios';b.querySelector('[data-eg]').disabled=!n;b.querySelector('[data-ed0]').disabled=!n;}
+function fnEdBar(){var n=fnNch(),b=$('fnEdBar');if(!b)return;b.querySelector('b').textContent=n?n+' cambio'+(n===1?'':'s')+' sin guardar':'Sin cambios';b.querySelector('[data-eg]').disabled=!n;b.querySelector('[data-ed0]').disabled=!n;var u=b.querySelector('[data-eun]');if(u){var d=FNDESH&&FNDESH.n===FNN?FNDESH:null;u.hidden=!d;if(d)u.textContent='↩ Deshacer: '+d.txt;}}
 function fnEdEntrar(){var A=fnPlanAct();if(!A.Q||!A.Q.sesiones){aviso('Esperá a que cargue el plan.');return;}if(FN&&!FN.esPlantilla&&(!FNANT||FNANT.n!==FNN))setTimeout(function(){fnAntCargar(FNN)},50);FNEDIT=true;FNCH={};FNPK2=A.k;fnPintar();
   if(!FNCAT)panelRpc('editorCatalogo',[]).then(function(c){FNCAT=c}).catch(function(){});if(!FNMET)panelRpc('editorMetodos',[]).then(function(m){FNMET=m}).catch(function(){});}
 function fnEdSalir(forzar){if(!forzar&&fnNch()&&!confirm('Tenés '+fnNch()+' cambios sin guardar. ¿Salir y perderlos?'))return false;FNEDIT=false;FNCH={};fnPintar();return true;}
 function fnEdGuardar(){var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]});if(!L.length)return;
   cargando('Guardando '+L.length+' cambio'+(L.length===1?'':'s')+' en su planilla…');
-  panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(n){aviso('✅ Guardé '+n+' cambio'+(n===1?'':'s')+' en el plan de '+FNN+'. Lo va a ver en su app la próxima vez que entre.');FNEDIT=false;FNCH={};if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);})
+  panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(n){if(FNDESH&&FNDESH.local)FNDESH=null;aviso('✅ Guardé '+n+' cambio'+(n===1?'':'s')+' en el plan de '+FNN+'. Lo va a ver en su app la próxima vez que entre.');FNEDIT=false;FNCH={};if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);})
   .catch(function(e){aviso('No se guardó: '+e.message)}).finally(listo);}
 // celda editable: guarda el cambio si difiere del original
 function fnEdCel(td){var r=+td.dataset.r,c=+td.dataset.c,o=td.dataset.o,v=td.textContent.replace(/\u00a0/g,' ').trim(),k=r+':'+c,t=td.dataset.t||'v';
@@ -1140,18 +1140,18 @@ $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-edon]
   if(t.dataset.edon!==undefined){fnEdEntrar();return;}
   if(t.dataset.edoff!==undefined){fnEdSalir();return;}
   if(t.dataset.eg!==undefined){fnEdGuardar();return;}
-  if(t.dataset.ed0!==undefined){if(confirm('¿Descartar los '+fnNch()+' cambios?')){FNCH={};fnPintar();}return;}
+  if(t.dataset.ed0!==undefined){if(confirm('¿Descartar los '+fnNch()+' cambios?')){FNCH={};if(FNDESH&&FNDESH.local)FNDESH=null;fnPintar();}return;}
   if(t.dataset.efl!==undefined){var q=t.dataset.efl.split('|'),s=fnEdSes(+q[0]),ej=s.ej[+q[1]],A=fnPlanAct().Q,k=ej.r+':'+s.filmCol,o=!!ej.film,act=FNCH[k]?!!FNCH[k].val:o;
     if(!act===o)delete FNCH[k];else FNCH[k]={t:'film',r:ej.r,c:s.filmCol,ex:s.exCol,val:!act,tel:A.telFilmar||''};t.textContent=!act?'📷':'·';t.classList.toggle('chg',!act!==o);fnEdBar();return;}
   if(t.dataset.epk!==undefined){var p2=t.dataset.epk.split('|');fnEdPick(+p2[0],+p2[1],p2[2]);return;}
 },true);
 // ===================== v13: agregar/quitar ejercicios, superseries, copiar semanas; editor en Plantillas y Renovar =====================
 var FNSEGUIR=false,FNAUTO='';
-function fnEdEstructura(desc,fn,args){
+function fnEdEstructura(desc,fn,args,desh){
   // v21: si hay cambios sin guardar, primero se guardan solos (las filas se corren al agregar o quitar) y se sigue editando
   var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]}),nP=L.length;cargando(nP?'Guardando tus '+nP+' cambio'+(nP===1?'':'s')+' y '+desc.replace(/^agregá/,'agregando').replace(/^quitá/,'quitando')+'…':'Un momento…');
   (nP?panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(){FNCH={};}):Promise.resolve()).then(function(){return panelRpc(fn,[A.Q.id,FNN].concat(args));}).then(function(r){var pre=nP?'Guardé tus '+nP+' cambio'+(nP===1?'':'s')+'. ':'';aviso('✅ '+pre+(typeof r==='string'&&/^[A-Z]{1,4}\d/.test(r)?'Agregué '+r+'. Elegí el ejercicio con 🔁 y completá la dosificación.':r==='vaciado'?'Vacié la fila (tenía otros datos al costado y no la borré).':(typeof r==='string'&&/^[⇅↕]/.test(r))?r+'.':'Listo.'));
-    FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(e){aviso(e.message);if(nP&&!Object.keys(FNCH).length){FNSEGUIR=true;fnCargar(FNN,true);}}).finally(listo);}
+    FNDESH=desh?desh(r):null;if(FNDESH)FNDESH.n=FNN;FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(e){aviso(e.message);if(nP&&!Object.keys(FNCH).length){FNSEGUIR=true;fnCargar(FNN,true);}}).finally(listo);}
 function fnMenu(btn,items){var v=document.querySelector('.fmenu');if(v)v.remove();var m=document.createElement('div');m.className='fmenu';
   m.innerHTML=items.map(function(x,i){return x?'<button data-mi="'+i+'"'+(x.peligro?' class="pel"':'')+'>'+x.t+'</button>':'<hr>'}).join('');document.body.appendChild(m);
   var r=btn.getBoundingClientRect();m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';
@@ -1197,22 +1197,23 @@ function fnMenuSemana(btn,wi){var nW=Math.max.apply(null,fnPlanAct().Q.sesiones.
   for(var w=0;w<nW;w++)if(w!==wi)(function(w){it.push({t:'⧉ Copiar la semana '+(wi+1)+' → semana '+(w+1)+' (todo el plan)',f:function(){fnCopiar(wi,w)}})})(w);
   it.push(null);it.push({t:'⧉ Copiar la semana '+(wi+1)+' → todas las siguientes',f:function(){for(var w=wi+1;w<nW;w++)fnCopiar(wi,w)}});fnMenu(btn,it);}
 function fnMenuEj(btn,si,ei){var s=fnEdSes(si),e=s.ej[ei],nW=s.semanas.length,it=[
-  {t:'➕ Agregar debajo, en el mismo bloque (superserie '+(e.cod.replace(/\d+$/,''))+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[si,e.r,false])}},
-  {t:'➕ Agregar un bloque nuevo al final de la sesión',f:function(){fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[si,null,true])}},null];
-  it.push({t:'⇅ Intercambiar '+e.cod+' con otro ejercicio de la sesión…',f:function(){fnMenu(btn,s.ej.map(function(o,oi){return oi===ei?null:{t:'⇅ con '+o.cod+' · '+o.nom,f:function(){fnEdEstructura('intercambiá los ejercicios','editorIntercambiar',[si,e.r,o.r])}};}).filter(Boolean));}});
+  {t:'📈 Progresión o rellenar desde la semana 1…',f:function(){fnProgMenu(btn,'f',si,ei)}},null,
+  {t:'➕ Agregar debajo, en el mismo bloque (superserie '+(e.cod.replace(/\d+$/,''))+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[si,e.r,false],dAgr(si,e.r+1))}},
+  {t:'➕ Agregar un bloque nuevo al final de la sesión',f:function(){fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[si,null,true],dAgr(si,s.ej[s.ej.length-1].r+1))}},null];
+  it.push({t:'⇅ Intercambiar '+e.cod+' con otro ejercicio de la sesión…',f:function(){fnMenu(btn,s.ej.map(function(o,oi){return oi===ei?null:{t:'⇅ con '+o.cod+' · '+o.nom,f:function(){fnEdEstructura('intercambiá los ejercicios','editorIntercambiar',[si,e.r,o.r],function(){return {txt:'intercambio de '+e.cod+' y '+o.cod,run:function(){fnEdEstructura('deshacé el intercambio','editorIntercambiar',[si,e.r,o.r])}}})}};}).filter(Boolean));}});
   it.push({t:'📋 Copiar la fila de '+e.cod+' (dosificación de todas las semanas)',f:function(){fnClipCopiar(si,ei)}});
   if(FNCLIP){it.push({t:'📥 Pegar acá la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,false)}});it.push({t:'📥 Pegar acá el ejercicio y la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,true)}});}
   it.push(null);
   for(var w=1;w<nW;w++)(function(w){it.push({t:'⧉ Copiar semana 1 → semana '+(w+1)+' en '+e.cod,f:function(){fnCopiar(0,w,si,ei)}})})(w);
   it.push({t:'⧉ Copiar semana 1 → todas, en '+e.cod,f:function(){for(var w=1;w<nW;w++)fnCopiar(0,w,si,ei)}});it.push(null);
-  it.push({t:'🗑 Quitar '+e.cod+' · '+(e.nom||'(vacío)'),peligro:1,f:function(){if(!confirm('¿Quitar '+e.cod+' · '+(e.nom||'(vacío)')+' de '+s.nombre+'?\n\nSe borra esa fila del plan y se renumera el bloque.'))return;fnEdEstructura('quitá el ejercicio','editorQuitarEjercicio',[si,e.r,e.cod])}});
+  it.push({t:'🗑 Quitar '+e.cod+' · '+(e.nom||'(vacío)'),peligro:1,f:function(){if(!confirm('¿Quitar '+e.cod+' · '+(e.nom||'(vacío)')+' de '+s.nombre+'?\n\nSe borra esa fila del plan y se renumera el bloque.'))return;fnEdEstructura('quitá el ejercicio','editorQuitarEjercicio',[si,e.r,e.cod],dQuitar(si,ei))}});
   fnMenu(btn,it);}
 $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-emn],[data-ewk],[data-ebl],[data-eej],[data-ead]');if(!t)return;e.stopPropagation();
-  if(t.dataset.eej!==undefined){var sE=fnEdSes(+t.dataset.eej),uE=sE&&sE.ej[sE.ej.length-1];if(uE)fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[+t.dataset.eej,uE.r,false]);return;}
+  if(t.dataset.eej!==undefined){var sE=fnEdSes(+t.dataset.eej),uE=sE&&sE.ej[sE.ej.length-1];if(uE)fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[+t.dataset.eej,uE.r,false],dAgr(+t.dataset.eej,uE.r+1));return;}
   if(t.dataset.ead){var qa=t.dataset.ead.split('|'),sa=+qa[0],ea=fnEdSes(sa).ej[+qa[1]],lb=ea.cod.replace(/\d+$/,'');fnMenu(t,[
-    {t:'⬆ Agregar arriba de '+ea.cod+' (queda como '+ea.cod+' y los de abajo se corren)',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[sa,ea.r,false,true])}},
-    {t:'⬇ Agregar abajo de '+ea.cod+' (mismo bloque '+lb+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[sa,ea.r,false])}},
-    {t:'➕ Bloque nuevo al final de la sesión',f:function(){fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[sa,null,true])}}]);return;}
+    {t:'⬆ Agregar arriba de '+ea.cod+' (queda como '+ea.cod+' y los de abajo se corren)',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[sa,ea.r,false,true],dAgr(sa,ea.r))}},
+    {t:'⬇ Agregar abajo de '+ea.cod+' (mismo bloque '+lb+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[sa,ea.r,false],dAgr(sa,ea.r+1))}},
+    {t:'➕ Bloque nuevo al final de la sesión',f:function(){var sx=fnEdSes(sa);fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[sa,null,true],dAgr(sa,sx.ej[sx.ej.length-1].r+1))}}]);return;}
   if(t.dataset.emn){var q=t.dataset.emn.split('|');fnMenuEj(t,+q[0],+q[1]);}
   else if(t.dataset.ewk!==undefined)fnMenuSemana(t,+t.dataset.ewk);
   else if(t.dataset.ebl!==undefined)fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[+t.dataset.ebl,null,true]);},true);
@@ -1223,9 +1224,62 @@ $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-emn],
   var destino=function(e){var tr=e.target.closest&&e.target.closest('tr.ed');if(!tr||!DR)return null;var b=tr.querySelector('[data-ead]');if(!b)return null;var q=b.dataset.ead.split('|');return +q[0]===DR.si?{tr:tr,ei:+q[1]}:null;};
   $('fn').addEventListener('dragover',function(e){var d=destino(e);document.querySelectorAll('tr.esob').forEach(function(x){x.classList.remove('esob')});if(!d)return;e.preventDefault();if(d.ei!==DR.ei)d.tr.classList.add('esob');});
   $('fn').addEventListener('drop',function(e){var d=destino(e);if(!d)return;e.preventDefault();var s=fnEdSes(DR.si),a=s.ej[DR.ei],b=s.ej[d.ei];var si=DR.si;DR=null;
-    if(a&&b&&a!==b)fnEdEstructura('mové el ejercicio','editorMover',[si,a.r,b.r]);});
+    if(a&&b&&a!==b)fnEdEstructura('mové el ejercicio','editorMover',[si,a.r,b.r],function(){return {txt:'mover '+a.cod,run:function(){fnEdEstructura('deshacé el movimiento','editorMover',[si,b.r,a.r])}}});});
   $('fn').addEventListener('dragend',function(){DR=null;document.querySelectorAll('tr.esob,tr.earr').forEach(function(x){x.classList.remove('esob');x.classList.remove('earr')});});
 })();
+
+// ===================== v24: 📈 progresión / rellenar, y ↩ deshacer =====================
+var FNDESH=null;
+function dAgr(si,fila){return function(cod){return {txt:'agregar '+cod,run:function(){fnEdEstructura('deshacé el agregado','editorQuitarEjercicio',[si,fila,cod])}}};}
+function dQuitar(si,ei){var A=fnPlanAct(),s=fnEdSes(si),e=s.ej[ei],nx=s.ej[ei+1],pv=s.ej[ei-1],letra=e.cod.replace(/\d+$/,''),snap=JSON.parse(JSON.stringify(e)),tel=A.Q.telFilmar||'';
+  return function(r){return {txt:'quitar '+e.cod,run:function(){
+    var R=e.r,ch=[{t:'ej',r:R,c:s.exCol,nombre:snap.nom||'',link:snap.link||''}];
+    s.semanas.forEach(function(w,wi){w.forEach(function(col,ci){var v=(snap.v[wi]||[])[ci];ch.push({t:'v',r:R,c:col.c,val:v==null?'':String(v)});});});
+    if(A.Q.notaCol&&snap.nota)ch.push({t:'nota',r:R,c:A.Q.notaCol,val:String(snap.nota)});
+    if(s.filmCol&&snap.film)ch.push({t:'film',r:R,c:s.filmCol,ex:s.exCol,val:true,tel:tel});
+    var paso1,Q=A.Q;cargando('Volviendo a poner '+e.cod+'…');
+    if(r==='vaciado')paso1=Promise.resolve();
+    else if(nx&&nx.cod.replace(/\d+$/,'')===letra)paso1=panelRpc('editorAgregarEjercicio',[Q.id,FNN,si,R,false,true]);
+    else if(pv){paso1=panelRpc('editorAgregarEjercicio',[Q.id,FNN,si,pv.r,false]);if(s.exCol>1)ch.push({t:'v',r:R,c:s.exCol-1,val:e.cod});}
+    else{listo();aviso('No lo pude deshacer: era el único ejercicio de la sesión.');return;}
+    paso1.then(function(){return panelRpc('editorGuardar',[Q.id,FNN,ch]);}).then(function(){aviso('↩ Volví a poner '+e.cod+' · '+(snap.nom||'')+' con su dosificación.');FNDESH=null;FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(z){aviso('No pude deshacer: '+z.message)}).finally(listo);}}};}
+// números de una celda "3-2" / "8-10-10-8" → lista; si no es ese formato, null
+function fnNums(t){t=String(t==null?'':t).trim();return /^\d+(-\d+)*$/.test(t)?t.split('-').map(Number):null;}
+function fnCel(e,wi,col,ci){var c=FNCH[e.r+':'+col.c];return c?c.val:String(((e.v[wi]||[])[ci])==null?'':(e.v[wi]||[])[ci]);}
+var PROGS=[
+  {k:'rir',t:'RIR baja 1 por semana',d:'3-2 → 2-1 → 1-0'},
+  {k:'rep',t:'Reps suben 1 por semana',d:'8 → 9 → 10 · RIR igual'},
+  {k:'serie',t:'Suma una serie y baja el RIR',d:'sem 2: +1 serie · sem 3: +1 serie y RIR −1'},
+  {k:'igual',t:'Rellenar: todas las semanas igual a la 1',d:'copia S, Rep, RIR, Foco y Carga'}];
+function fnProgAplicar(k,alcance,si,ei,desc){var A=fnPlanAct(),Q=A.Q,antes=JSON.stringify(FNCH),n=0,nf=0;
+  Q.sesiones.forEach(function(s,sj){if(alcance!=='p'&&sj!==si)return;var W=s.semanas,nW=W.length;if(nW<2)return;
+    s.ej.forEach(function(e,ej){if(e.texto||(alcance==='f'&&ej!==ei))return;var w1={};W[0].forEach(function(col,ci){w1[col.h.replace(/\s.*$/,'').toLowerCase()]=fnCel(e,0,col,ci);});
+      var S=fnNums(w1.s),R=fnNums(w1.rep),I=fnNums(w1.rir),toca=false;
+      for(var wi=1;wi<nW;wi++){var desc2=desc&&wi===nW-1&&nW>=3&&k!=='igual';
+        W[wi].forEach(function(col,ci){var hk=col.h.replace(/\s.*$/,'').toLowerCase(),v=null,w=wi;
+          if(k==='igual')v=w1[hk]!=null?w1[hk]:null;
+          else if(desc2){if(hk==='s'&&S)v=String(Math.max(1,S[0]-1));else if(hk==='rep')v=w1.rep;else if(hk==='rir'&&I)v=String(Math.min(5,Math.max.apply(null,I)+1));else if(hk==='foco')v='Descarga';}
+          else if(hk==='s')v=S&&k==='serie'?String(S[0]+1):w1.s;
+          else if(hk==='rep')v=R&&k==='rep'?R.map(function(x){return x+w}).join('-'):w1.rep;
+          else if(hk==='rir')v=I&&(k==='rir'||(k==='serie'&&w>=2))?I.map(function(x){return Math.max(0,x-(k==='rir'?w:w-1))}).join('-'):w1.rir;
+          else if(hk==='foco')v=w1.foco;
+          if(v==null)return;var o=String(((e.v[wi]||[])[ci])==null?'':(e.v[wi]||[])[ci]),kk=e.r+':'+col.c;
+          if(v===o)delete FNCH[kk];else{FNCH[kk]={t:'v',r:e.r,c:col.c,val:v};n++;toca=true;}});}
+      if(toca)nf++;});});
+  ls('progUlt',JSON.stringify({k:k,desc:!!desc}));
+  FNDESH={n:FNN,local:1,txt:(PROGS.filter(function(x){return x.k===k})[0]||{}).t||'progresión',run:function(){FNCH=JSON.parse(antes);FNDESH=null;fnPintar();aviso('↩ Listo, volví a como estaba antes.');}};
+  fnPintar();aviso(n?'📈 Listo: '+n+' celdas en '+nf+' ejercicio'+(nf===1?'':'s')+' (quedan en amarillo). Revisalo y tocá 💾 Guardar. Si no te gusta: ↩ Deshacer, abajo.':'No cambió nada: la semana 1 de esos ejercicios no tiene S / Rep / RIR con números.');}
+function fnProgMenu(btn,alcance,si,ei){var u={};try{u=JSON.parse(ls('progUlt')||'{}')}catch(x){}var desc=u.desc!==undefined?u.desc:true,ult=PROGS.filter(function(x){return x.k===u.k})[0];
+  var quien=alcance==='f'?fnEdSes(si).ej[ei].cod:alcance==='s'?'toda la '+fnEdSes(si).nombre:'todo el plan';
+  var it=[];if(ult)it.push({t:'★ Repetir la última: '+ult.t+(ult.k!=='igual'?(desc?' + descarga':' sin descarga'):'')+' · en '+quien,f:function(){fnProgAplicar(ult.k,alcance,si,ei,desc)}},null);
+  PROGS.forEach(function(p){it.push({t:'📈 '+p.t+' <small style="opacity:.7">('+p.d+')</small>',f:function(){fnProgAplicar(p.k,alcance,si,ei,desc)}});});
+  it.push(null,{t:(desc?'☑':'☐')+' Última semana de descarga (−1 serie, RIR +1, Foco "Descarga"). Tocá para cambiar',f:function(){ls('progUlt',JSON.stringify({k:u.k,desc:!desc}));setTimeout(function(){fnProgMenu(btn,alcance,si,ei)},30);}});
+  it.push({t:'<small style="opacity:.7">Parte de lo que pusiste en la semana 1 · la Carga (%) no se toca · se aplica a '+esc(quien)+'</small>',f:function(){}});
+  fnMenu(btn,it);}
+$('fn').addEventListener('click',function(e){var t=e.target.closest('[data-epr],[data-eprp],[data-eun]');if(!t)return;e.stopPropagation();
+  if(t.dataset.eun!==undefined){var d=FNDESH;if(d&&d.n===FNN)d.run();return;}
+  if(t.dataset.eprp!==undefined){fnProgMenu(t,'p',0,0);return;}
+  var q=t.dataset.epr.split('|');fnProgMenu(t,'s',+q[1],0);},true);
 // ===================== v15: 📚 PLANES ANTERIORES (contexto para armar el plan nuevo) =====================
 var FNANT=null,FNANTV=ls('fnAntV')||'res';
 function fnNorm(t){return sinTilde(String(t||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
