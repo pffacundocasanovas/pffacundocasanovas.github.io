@@ -254,6 +254,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fext{margin:12px 0}.fxh{border-collapse:collapse;font-size:12.5px;font-family:Arial,Helvetica,sans-serif;table-layout:fixed}.fxh td{border:1px solid #E3E8ED;padding:4px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}.fxh tr.fxv td{height:8px;border:0;padding:0}
 .edg{cursor:grab;color:#7A8794;padding:0 4px 0 0;font-size:15px;user-select:none}.edg:active{cursor:grabbing}tr.earr{opacity:.45}tr.esob td{box-shadow:inset 0 3px 0 #19a9d8}
 .rmb{font-size:11.5px;color:#5F6B76;white-space:nowrap}.rmb select{font:inherit;font-size:12px;padding:1px 2px;border:1px solid #C9D6DF;border-radius:6px}
+.pkl>p{grid-column:1/-1}.pknf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#F3F7FA;border:1px solid #DCE5EC;border-radius:12px;padding:10px;margin:0 0 10px}.pknf input{font:inherit;font-size:13px;padding:7px;border:1px solid #C9D6DF;border-radius:8px;flex:1;min-width:180px}.pknf small{flex-basis:100%}
 .ead{padding:0 5px!important;margin:0 4px 0 0!important;font-weight:700}
 .fmes{display:inline-flex;gap:6px;align-items:center}.fmes b{font-size:15px;min-width:120px;text-align:center}
 .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}.fcard,.fbox{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -1094,14 +1095,16 @@ function fnEdPick(si,ei,tab){var s=fnEdSes(si),e=s.ej[ei];
   var m=document.createElement('div');m.className='modal fpk';
   m.innerHTML='<div class="box" style="width:min(720px,96vw);height:min(640px,92vh)"><div class="hd"><span>'+esc(e.cod)+' · '+esc(e.nom)+'</span><button data-x>✕ Cerrar</button></div><div class="pkb">'
    +'<div class="pkt"><button data-tab="ej">🔁 Cambiar ejercicio</button><button data-tab="met">🧩 Método o paquete</button></div>'
-   +'<div data-p="ej"><div class="pkf"><select data-cat><option value="">Todas las categorías</option>'+cats.map(function(c){return '<option'+(c===act?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><input data-q placeholder="Buscar ejercicio…"></div><div class="pkl" data-l></div></div>'
+   +'<div data-p="ej"><div class="pkf"><select data-cat><option value="">Todas las categorías</option>'+cats.map(function(c){return '<option'+(c===act?' selected':'')+'>'+esc(c)+'</option>'}).join('')+'</select><input data-q placeholder="Buscar ejercicio…"><button class="b2" data-nfo title="Sumar un ejercicio nuevo al catálogo (por ejemplo, un video de YouTube)">➕ Nuevo</button></div>'
+   +'<form class="pknf" data-nf hidden><b>➕ Ejercicio nuevo</b><input name="n" placeholder="Nombre del ejercicio" required><input name="cat" list="pkcats" placeholder="Categoría" required><datalist id="pkcats">'+cats.map(function(c){return '<option value="'+esc(c)+'">'}).join('')+'</datalist><input name="link" placeholder="Link del video (YouTube, Drive…) · opcional"><span class="pknb"><button class="b1">Agregar y usarlo en '+esc(e.cod)+'</button><button class="b2" type="button" data-nfx>Cancelar</button></span><small class="smu">Queda guardado en el catálogo (🏋️ Ejercicios) para usarlo en otros planes.</small></form>'
+   +'<div class="pkl" data-l></div></div>'
    +'<div data-p="met"><div class="pkf"><select data-fam><option value="">Todas las familias</option>'+fams.map(function(f){return '<option>'+esc(f)+'</option>'}).join('')+'</select><select data-met></select></div><div class="pkv" data-v></div>'
    +'<div class="pkbt"><button class="b1" data-ap>Aplicar a '+esc(e.cod)+'</button><button class="b2" data-apej>Aplicar y cambiar el ejercicio</button></div></div></div></div>';
   document.body.appendChild(m);
   var Q=function(s){return m.querySelector(s)};
   var tabSel=function(t){m.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});m.querySelectorAll('[data-p]').forEach(function(p){p.hidden=p.dataset.p!==t});if(t==='ej')Q('[data-q]').focus();};
   var lista=function(){var c=Q('[data-cat]').value,q=sinTilde(Q('[data-q]').value),L=FNCAT.filter(function(x){return (!c||x[0]===c)&&(!q||sinTilde(x[1]).indexOf(q)>=0)}).slice(0,200);
-    Q('[data-l]').innerHTML=L.length?L.map(function(x){var i=FNCAT.indexOf(x);return '<button data-ce="'+i+'"><b>'+esc(x[1])+'</b><small>'+esc(x[0])+(x[2]?' · ▶ video':'')+'</small></button>'}).join(''):'<p class="smu">No hay ejercicios con ese filtro.</p>';};
+    Q('[data-l]').innerHTML=(!L.length&&q?'<p class="smu">No está en el catálogo. Tocá <b>➕ Nuevo</b> para agregarlo con su video.</p>':'')+(L.length?'':'')+(L.length?L.map(function(x){var i=FNCAT.indexOf(x);return '<button data-ce="'+i+'"><b>'+esc(x[1])+'</b><small>'+esc(x[0])+(x[2]?' · ▶ video':'')+'</small></button>'}).join(''):(q?'':'<p class="smu">No hay ejercicios con ese filtro.</p>'));};
   var mets=function(){var f=Q('[data-fam]').value;Q('[data-met]').innerHTML='<option value="">— elegí un método —</option>'+FNMET.map(function(x,i){return (!f||x[2]===f)?'<option value="'+i+'">'+esc(x[1])+' · '+esc(x[3])+'</option>':''}).join('');prev();};
   var prev=function(){var v=Q('[data-met]').value;if(v===''){Q('[data-v]').innerHTML='<p class="smu">Elegí la familia y el método para ver la dosificación de cada semana.</p>';return;}var x=FNMET[+v];
     Q('[data-v]').innerHTML='<b>'+esc(x[1])+'</b><small class="smu"> · '+esc(x[2])+' · '+esc(x[4])+' · '+esc(x[5])+'</small><table class="pkd"><tr><th></th><th>S</th><th>Rep</th><th>RIR</th><th>Foco</th><th>Carga</th></tr>'+x[6].map(function(w,i){return '<tr><td>Sem '+(i+1)+'</td>'+w.map(function(y){return '<td>'+esc(y)+'</td>'}).join('')+'</tr>'}).join('')+'</table>'+(x[7]?'<p class="smu">'+esc(x[7])+'</p>':'');};
@@ -1113,10 +1116,17 @@ function fnEdPick(si,ei,tab){var s=fnEdSes(si),e=s.ej[ei];
     aviso('🧩 '+x[1]+' aplicado a '+e.cod+(n?' ('+n+' celdas). Revisalo y tocá Guardar.':' (ya tenía esa dosificación).'));return true;};
   m.addEventListener('click',function(ev){var t=ev.target.closest('button');if(!t)return;
     if(t.dataset.x!==undefined){cerrar();return;}
+    if(t.dataset.nfo!==undefined){var f=Q('[data-nf]');f.hidden=false;f.n.value=Q('[data-q]').value.trim();f.cat.value=Q('[data-cat]').value||act||'';(f.n.value?f.link:f.n).focus();return;}
+    if(t.dataset.nfx!==undefined){Q('[data-nf]').hidden=true;return;}
     if(t.dataset.tab){tabSel(t.dataset.tab);return;}
     if(t.dataset.ce!==undefined){var x=FNCAT[+t.dataset.ce];FNCH[e.r+':'+s.exCol]={t:'ej',r:e.r,c:s.exCol,nombre:x[1],link:x[2]||''};e._nom=x[1];e._link=x[2]||'';cerrar();fnPintar();aviso('🔁 '+e.cod+' → '+x[1]+'. Tocá Guardar para dejarlo en su plan.');return;}
     if(t.dataset.ap!==undefined){if(aplicar()){cerrar();fnPintar();}return;}
     if(t.dataset.apej!==undefined){if(aplicar()){fnPintar();tabSel('ej');}return;}});
+  Q('[data-nf]').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target,o={cat:f.cat.value.trim(),n:f.n.value.trim(),link:f.link.value.trim()};if(!o.cat||!o.n)return;
+    var yaEs=FNCAT.filter(function(x){return sinTilde(x[1])===sinTilde(o.n)})[0];if(yaEs){aviso('"'+yaEs[1]+'" ya está en el catálogo ('+yaEs[0]+'): elegilo de la lista.');Q('[data-q]').value=o.n;lista();f.hidden=true;return;}
+    var b=f.querySelector('.b1');b.disabled=true;b.textContent='Guardando…';
+    panelRpc('catGuardar',[o]).then(function(){FNCAT.push([o.cat,o.n,o.link]);EJS=null;FNCH[e.r+':'+s.exCol]={t:'ej',r:e.r,c:s.exCol,nombre:o.n,link:o.link};e._nom=o.n;e._link=o.link;cerrar();fnPintar();aviso('✅ Agregué "'+o.n+'" al catálogo ('+o.cat+') y lo puse en '+e.cod+'. Tocá Guardar para dejarlo en su plan.');})
+      .catch(function(z){aviso(z.message);b.disabled=false;b.textContent='Agregar y usarlo en '+e.cod;});});
   Q('[data-cat]').onchange=lista;Q('[data-q]').oninput=lista;Q('[data-fam]').onchange=mets;Q('[data-met]').onchange=prev;
   lista();mets();tabSel(tab||'ej');
 }
