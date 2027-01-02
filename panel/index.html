@@ -587,7 +587,7 @@ $('pls').addEventListener('change',function(e){var t=e.target;if(t.dataset.psig=
 
 
 // ---------- 💰 FINANZAS ----------
-var FIN=null,FINM='',FINMON=ls('finMon')||'ARS',FINFORM=false;
+var FIN=null,FINM='',FINMON=ls('finMon')||'ARS',FINFORM=false,FINCU=null;
 var MONS=['ARS','USD','EUR'],MSIM={ARS:'$',USD:'US$',EUR:'€'};
 function fMon(v,mon){v=Math.round(Number(v)||0);return (MSIM[mon]||mon)+' '+v.toLocaleString('es-AR');}
 function fMesMas(k,d){var q=k.split('-'),dt=new Date(+q[0],+q[1]-1+d,1);return dt.getFullYear()+'-'+('0'+(dt.getMonth()+1)).slice(-2);}
@@ -621,17 +621,28 @@ function pintarFin(){var F=FIN,cur=F.meses[F.meses.length-1],esAct=F.mes===F.mes
   var cs=Object.keys(F.cats).sort(function(a,b){return MONS.reduce(function(s,m){return s+(F.cats[b][m]||0)},0)-MONS.reduce(function(s,m){return s+(F.cats[a][m]||0)},0)});
   h+='<div class="fbox"><div class="fbh"><b>Gastos e ingresos extra · '+F.movs.length+'</b></div>'+(cs.length?'<div class="fcats">'+cs.map(function(c){return '<span>'+esc(c)+': <b>'+MONS.filter(function(m){return F.cats[c][m]}).map(function(m){return fMon(F.cats[c][m],m)}).join(' + ')+'</b></span>'}).join('')+'</div>':'')
     +(F.movs.length?'<table class="ftb">'+F.movs.map(function(x,i){return '<tr><td class="smu">'+esc(x.f)+'</td><td>'+esc(x.con||x.cat)+(x.fijo?' <small class="ftg a">fijo</small>':'')+'<div class="smu" style="font-size:11px">'+esc(x.cat)+(x.nota?' · '+esc(x.nota):'')+'</div></td><td class="fr '+(x.tipo==='Ingreso'?'pos':'neg')+'">'+(x.tipo==='Ingreso'?'+ ':'− ')+fMon(x.v,x.mon)+'</td><td><button class="b2 bdel" data-fdel="'+i+'" aria-label="Borrar">🗑</button></td></tr>';}).join('')+'</table>':'<p class="smu" style="padding:10px">No hay gastos cargados este mes. Tocá <b>➕ Gasto o ingreso extra</b>'+(esAct?' o <b>📋 Copiar los fijos del mes pasado</b>':'')+'.</p>')+'</div>';
+  // v154: cuotas
+  var CU=F.cuotas||[],tc={};CU.forEach(function(q){if(q.n>=1){tc[q.mon]=(tc[q.mon]||0)+q.v;}});
+  h+='<div class="fbox"><div class="fbh"><b>💳 Cuotas · '+CU.length+'</b><span class="smu">'+Object.keys(tc).map(function(m){return 'este mes '+fMon(tc[m],m)}).join(' + ')+'</span><span style="flex:1"></span>'+(esAct?'<button class="b2" data-fcu="-1">➕ Cuota</button>':'')+'</div>';
+  if(FINCU!==null&&esAct){var q0=FINCU>=0?CU[FINCU]:null;
+    h+='<form class="ffrm fcuf" id="fcuf"'+(q0?' data-fila="'+q0.fila+'"':'')+'><input name="con" placeholder="Qué compraste (ej.: Notebook)" value="'+esc(q0?q0.con:'')+'" required><input name="v" placeholder="Monto de cada cuota" inputmode="decimal" value="'+(q0?q0.v:'')+'" required><select name="mon">'+MONS.map(function(m){return '<option'+(q0&&q0.mon===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select><label>Voy por la cuota <input name="va" type="number" min="1" style="width:60px" value="'+(q0?Math.max(1,q0.n):1)+'" required></label><label>de <input name="tot" type="number" min="1" style="width:60px" value="'+(q0?q0.tot:'')+'" required></label><button class="b1">Guardar</button><button class="b2" type="button" data-fcu="x">Cerrar</button></form>';}
+  h+=(CU.length?'<table class="ftb">'+CU.map(function(q,i){var fut=q.n<1;return '<tr><td><b>'+esc(q.con)+'</b><div class="fbar" style="margin:4px 0 0"><i style="width:'+(fut?0:Math.round(100*q.n/q.tot))+'%"></i></div></td><td class="smu" style="white-space:nowrap">'+(fut?'arranca más adelante':'cuota <b style="color:#1F2D3D">'+q.n+'</b> de '+q.tot)+'<div style="font-size:11px">'+(q.quedan?'quedan '+q.quedan+' · '+fMon(q.quedan*q.v,q.mon):'✓ es la última')+'</div></td><td class="fr neg">'+fMon(q.v,q.mon)+'</td><td style="white-space:nowrap">'+(esAct?'<button class="b2" data-fcu="'+i+'" aria-label="Corregir">✎</button><button class="b2 bdel" data-fcud="'+i+'" aria-label="Quitar">🗑</button>':'')+'</td></tr>';}).join('')+'</table>':'<p class="smu" style="padding:10px">No hay cuotas'+(esAct?'. Tocá <b>➕ Cuota</b> y poné en qué cuota vas: el panel las sigue contando sola mes a mes.':' este mes.')+'</p>')+'</div>';
   // cobros
   h+='<div class="fbox"><div class="fbh"><b>Cobros de alumnos · '+F.cobros.length+'</b><span class="smu">'+Object.keys(F.medios).map(function(md){return esc(md)+': '+MONS.filter(function(m){return F.medios[md][m]}).map(function(m){return fMon(F.medios[md][m],m)}).join(' + ')}).join(' · ')+'</span></div>'
     +(F.cobros.length?'<table class="ftb">'+F.cobros.map(function(x){return '<tr><td class="smu">'+esc(x.f)+'</td><td><button class="flk" data-fal="'+esc(x.n)+'">'+esc(x.n)+'</button></td><td class="smu">'+esc(x.md)+'</td><td class="fr">'+fMon(x.v,x.mon)+'</td></tr>';}).join('')+'</table>':'<p class="smu" style="padding:10px">Todavía no registraste pagos de este mes.</p>')+'</div>';
   h+='</div><p class="smu" style="margin-top:10px">Los cobros salen de PAGOS (lo que registrás con 💳 en la ficha). Los gastos quedan en la hoja MOVIMIENTOS del Panel. Cada moneda se suma por separado.</p>';
   $('fin').innerHTML=h;}
-$('fin').addEventListener('submit',function(e){var f=e.target;if(f.id!=='ffrm')return;e.preventDefault();
+$('fin').addEventListener('submit',function(e){var f=e.target;if(f.id==='fcuf'){e.preventDefault();var o={con:f.con.value.trim(),v:f.v.value,mon:f.mon.value,va:f.va.value,tot:f.tot.value,cat:'Cuotas'};if(f.dataset.fila)o.fila=+f.dataset.fila;
+    cargando('Guardando…');panelRpc('panelCuotaGuardar',[o]).then(function(t){aviso(t);FINCU=null;abrirFin(true);}).catch(function(z){listo();aviso(z.message)});return;}
+  if(f.id!=='ffrm')return;e.preventDefault();
   var d={tipo:f.tipo.value,fecha:f.fecha.value,cat:f.cat.value,concepto:f.concepto.value.trim(),monto:f.monto.value,moneda:f.moneda.value,fijo:f.fijo.checked,nota:''};
   cargando('Guardando…');panelRpc('guardarMovimiento',[d]).then(function(t){aviso(t);FINM=d.fecha.slice(0,7);abrirFin(true);}).catch(function(z){listo();aviso(z.message)});});
 $('fin').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
   if(t.dataset.fm!==undefined){var d=+t.dataset.fm;FINM=d?fMesMas(FIN.mes,d):FIN.mesAct;abrirFin(true);return;}
   if(t.dataset.fre){abrirFin(true);return;}
+  if(t.dataset.fcu!==undefined){FINCU=t.dataset.fcu==='x'?null:+t.dataset.fcu;pintarFin();var c=document.querySelector('#fcuf [name=con]');c&&c.focus();return;}
+  if(t.dataset.fcud!==undefined){var q=FIN.cuotas[+t.dataset.fcud];if(!confirm('¿Quitar las cuotas de "'+q.con+'"? Dejan de contar como gasto en todos los meses.'))return;cargando('Quitando…');
+    panelRpc('panelCuotaQuitar',[q.fila,q.con]).then(function(){aviso('✓ Quitado.');abrirFin(true);}).catch(function(z){listo();aviso(z.message)});return;}
   if(t.dataset.fadd!==undefined){FINFORM=t.dataset.fadd==='1';pintarFin();if(FINFORM){var c=document.querySelector('#ffrm [name=concepto]');c&&c.focus();}return;}
   if(t.dataset.fmon){FINMON=t.dataset.fmon;ls('finMon',FINMON);pintarFin();return;}
   if(t.dataset.fcf){cargando('Copiando…');panelRpc('copiarFijos',[]).then(function(m){aviso(m);FINM=FIN.mesAct;abrirFin(true);}).catch(function(z){listo();aviso(z.message)});return;}
