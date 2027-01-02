@@ -1137,10 +1137,11 @@ $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-edon]
 },true);
 // ===================== v13: agregar/quitar ejercicios, superseries, copiar semanas; editor en Plantillas y Renovar =====================
 var FNSEGUIR=false,FNAUTO='';
-function fnEdEstructura(desc,fn,args){if(fnNch()){aviso('Primero guardá o descartá los cambios que tenés ('+fnNch()+'). Después '+desc+'.');return;}
-  var A=fnPlanAct();cargando('Un momento…');
-  panelRpc(fn,[A.Q.id,FNN].concat(args)).then(function(r){aviso(typeof r==='string'&&/^[A-Z]{1,4}\d/.test(r)?'✅ Agregué '+r+'. Elegí el ejercicio con 🔁 y completá la dosificación.':r==='vaciado'?'✅ Vacié la fila (tenía otros datos al costado y no la borré).':'✅ Listo.');
-    FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(e){aviso(e.message)}).finally(listo);}
+function fnEdEstructura(desc,fn,args){
+  // v21: si hay cambios sin guardar, primero se guardan solos (las filas se corren al agregar o quitar) y se sigue editando
+  var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]}),nP=L.length;cargando(nP?'Guardando tus '+nP+' cambio'+(nP===1?'':'s')+' y '+desc.replace(/^agregá/,'agregando').replace(/^quitá/,'quitando')+'…':'Un momento…');
+  (nP?panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(){FNCH={};}):Promise.resolve()).then(function(){return panelRpc(fn,[A.Q.id,FNN].concat(args));}).then(function(r){var pre=nP?'Guardé tus '+nP+' cambio'+(nP===1?'':'s')+'. ':'';aviso('✅ '+pre+(typeof r==='string'&&/^[A-Z]{1,4}\d/.test(r)?'Agregué '+r+'. Elegí el ejercicio con 🔁 y completá la dosificación.':r==='vaciado'?'Vacié la fila (tenía otros datos al costado y no la borré).':'Listo.'));
+    FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(e){aviso(e.message);if(nP&&!Object.keys(FNCH).length){FNSEGUIR=true;fnCargar(FNN,true);}}).finally(listo);}
 function fnMenu(btn,items){var v=document.querySelector('.fmenu');if(v)v.remove();var m=document.createElement('div');m.className='fmenu';
   m.innerHTML=items.map(function(x,i){return x?'<button data-mi="'+i+'"'+(x.peligro?' class="pel"':'')+'>'+x.t+'</button>':'<hr>'}).join('');document.body.appendChild(m);
   var r=btn.getBoundingClientRect();m.style.top=Math.min(r.bottom+4,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.min(r.left,innerWidth-m.offsetWidth-8)+'px';
