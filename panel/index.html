@@ -252,6 +252,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fsug button{font:inherit;font-size:12px;font-weight:600;color:#1F2D3D;background:#EEF6FA;border:0;border-radius:7px;padding:5px 8px;cursor:pointer}.fsug button:hover{background:#19a9d8;color:#fff}.fsug .fsx{background:#F4F4F4;color:#7A8794}
 .fant{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:12px}
 .fext{margin:12px 0}.fxh{border-collapse:collapse;font-size:12.5px;font-family:Arial,Helvetica,sans-serif;table-layout:fixed}.fxh td{border:1px solid #E3E8ED;padding:4px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}.fxh tr.fxv td{height:8px;border:0;padding:0}
+.edg{cursor:grab;color:#7A8794;padding:0 4px 0 0;font-size:15px;user-select:none}.edg:active{cursor:grabbing}tr.earr{opacity:.45}tr.esob td{box-shadow:inset 0 3px 0 #19a9d8}
 .ead{padding:0 5px!important;margin:0 4px 0 0!important;font-weight:700}
 .fmes{display:inline-flex;gap:6px;align-items:center}.fmes b{font-size:15px;min-width:120px;text-align:center}
 .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}.fcard,.fbox{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -901,7 +902,7 @@ function fnRegCel(r,w,sn){if(!r)return '<span class="rg0">—</span>';var ws=(r.
   return '<span class="rgc" title="'+esc(tip)+'">'+(av!=null?'<b class="'+wc+'">W '+av.toFixed(1).replace('.',',')+(bajo?' ⚠':'')+'</b>':'')+(r.rpe!=null?'<b class="'+rc+'">RPE '+r.rpe+'</b>':'')+(r.com?'<i>💬</i>':'')+'</span>';}
 function fnEdFila(s,si,e,ei,hayNota,Q,cls){var W=s.semanas,ch=function(c){return FNCH[e.r+':'+c]},ce=ch(s.exCol),nom=ce?ce.nombre:e.nom,fk=s.filmCol?ch(s.filmCol):null,fv=fk?!!fk.val:!!e.film;
   var cc=s.exCol>1?ch(s.exCol-1):null,cv=cc?cc.val:e.cod;
-  var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom+fnHistTip(nom))+'"><button class="eb ead" data-ead="'+si+'|'+ei+'" title="Agregar un ejercicio arriba o abajo de este">＋</button><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
+  var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom+fnHistTip(nom))+'"><span class="edg" draggable="true" data-edrag="'+si+'|'+ei+'" title="Mantené apretado y arrastrá para moverlo a otra fila (los códigos se reasignan solos)">⠿</span><button class="eb ead" data-ead="'+si+'|'+ei+'" title="Agregar un ejercicio arriba o abajo de este">＋</button><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
    +'<td class="cf st">'+(s.filmCol?'<button class="efl'+(fk?' chg':'')+'" data-efl="'+si+'|'+ei+'" title="Pedirle que se filme">'+(fv?'📷':'·')+'</button>':'')+'</td>';
   h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false"'+(/^Foco/i.test(x.h)?' data-foco="1"':'')+' data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
   if(hayNota){if(Q.notaCol){var o2=e.nota==null?'':String(e.nota),c2=ch(Q.notaCol);h+='<td class="cn'+(c2?' chg':'')+'" contenteditable="true" spellcheck="false" data-t="nota" data-r="'+e.r+'" data-c="'+Q.notaCol+'" data-o="'+esc(o2)+'">'+esc(c2?c2.val:o2)+'</td>';}else h+='<td class="cn"></td>';}
@@ -1140,7 +1141,7 @@ var FNSEGUIR=false,FNAUTO='';
 function fnEdEstructura(desc,fn,args){
   // v21: si hay cambios sin guardar, primero se guardan solos (las filas se corren al agregar o quitar) y se sigue editando
   var A=fnPlanAct(),L=Object.keys(FNCH).map(function(k){return FNCH[k]}),nP=L.length;cargando(nP?'Guardando tus '+nP+' cambio'+(nP===1?'':'s')+' y '+desc.replace(/^agregá/,'agregando').replace(/^quitá/,'quitando')+'…':'Un momento…');
-  (nP?panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(){FNCH={};}):Promise.resolve()).then(function(){return panelRpc(fn,[A.Q.id,FNN].concat(args));}).then(function(r){var pre=nP?'Guardé tus '+nP+' cambio'+(nP===1?'':'s')+'. ':'';aviso('✅ '+pre+(typeof r==='string'&&/^[A-Z]{1,4}\d/.test(r)?'Agregué '+r+'. Elegí el ejercicio con 🔁 y completá la dosificación.':r==='vaciado'?'Vacié la fila (tenía otros datos al costado y no la borré).':'Listo.'));
+  (nP?panelRpc('editorGuardar',[A.Q.id,FNN,L]).then(function(){FNCH={};}):Promise.resolve()).then(function(){return panelRpc(fn,[A.Q.id,FNN].concat(args));}).then(function(r){var pre=nP?'Guardé tus '+nP+' cambio'+(nP===1?'':'s')+'. ':'';aviso('✅ '+pre+(typeof r==='string'&&/^[A-Z]{1,4}\d/.test(r)?'Agregué '+r+'. Elegí el ejercicio con 🔁 y completá la dosificación.':r==='vaciado'?'Vacié la fila (tenía otros datos al costado y no la borré).':(typeof r==='string'&&/^[⇅↕]/.test(r))?r+'.':'Listo.'));
     FNSEGUIR=true;if(A.k==='curso'){FNCURN='';FNCUR=null;}fnCargar(FNN,true);}).catch(function(e){aviso(e.message);if(nP&&!Object.keys(FNCH).length){FNSEGUIR=true;fnCargar(FNN,true);}}).finally(listo);}
 function fnMenu(btn,items){var v=document.querySelector('.fmenu');if(v)v.remove();var m=document.createElement('div');m.className='fmenu';
   m.innerHTML=items.map(function(x,i){return x?'<button data-mi="'+i+'"'+(x.peligro?' class="pel"':'')+'>'+x.t+'</button>':'<hr>'}).join('');document.body.appendChild(m);
@@ -1189,6 +1190,7 @@ function fnMenuSemana(btn,wi){var nW=Math.max.apply(null,fnPlanAct().Q.sesiones.
 function fnMenuEj(btn,si,ei){var s=fnEdSes(si),e=s.ej[ei],nW=s.semanas.length,it=[
   {t:'➕ Agregar debajo, en el mismo bloque (superserie '+(e.cod.replace(/\d+$/,''))+')',f:function(){fnEdEstructura('agregá el ejercicio','editorAgregarEjercicio',[si,e.r,false])}},
   {t:'➕ Agregar un bloque nuevo al final de la sesión',f:function(){fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[si,null,true])}},null];
+  it.push({t:'⇅ Intercambiar '+e.cod+' con otro ejercicio de la sesión…',f:function(){fnMenu(btn,s.ej.map(function(o,oi){return oi===ei?null:{t:'⇅ con '+o.cod+' · '+o.nom,f:function(){fnEdEstructura('intercambiá los ejercicios','editorIntercambiar',[si,e.r,o.r])}};}).filter(Boolean));}});
   it.push({t:'📋 Copiar la fila de '+e.cod+' (dosificación de todas las semanas)',f:function(){fnClipCopiar(si,ei)}});
   if(FNCLIP){it.push({t:'📥 Pegar acá la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,false)}});it.push({t:'📥 Pegar acá el ejercicio y la dosificación de '+FNCLIP.de,f:function(){fnClipPegar(si,ei,true)}});}
   it.push(null);
@@ -1205,6 +1207,16 @@ $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-emn],
   if(t.dataset.emn){var q=t.dataset.emn.split('|');fnMenuEj(t,+q[0],+q[1]);}
   else if(t.dataset.ewk!==undefined)fnMenuSemana(t,+t.dataset.ewk);
   else if(t.dataset.ebl!==undefined)fnEdEstructura('agregá el bloque','editorAgregarEjercicio',[+t.dataset.ebl,null,true]);},true);
+
+// v22: arrastrar un ejercicio (⠿) a otra fila de la misma sesión: se muda con toda su dosificación y los códigos se reasignan
+(function(){var DR=null;
+  $('fn').addEventListener('dragstart',function(e){var g=e.target.closest&&e.target.closest('[data-edrag]');if(!g)return;var q=g.dataset.edrag.split('|');DR={si:+q[0],ei:+q[1]};g.closest('tr').classList.add('earr');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','fila');}catch(x){}});
+  var destino=function(e){var tr=e.target.closest&&e.target.closest('tr.ed');if(!tr||!DR)return null;var b=tr.querySelector('[data-ead]');if(!b)return null;var q=b.dataset.ead.split('|');return +q[0]===DR.si?{tr:tr,ei:+q[1]}:null;};
+  $('fn').addEventListener('dragover',function(e){var d=destino(e);document.querySelectorAll('tr.esob').forEach(function(x){x.classList.remove('esob')});if(!d)return;e.preventDefault();if(d.ei!==DR.ei)d.tr.classList.add('esob');});
+  $('fn').addEventListener('drop',function(e){var d=destino(e);if(!d)return;e.preventDefault();var s=fnEdSes(DR.si),a=s.ej[DR.ei],b=s.ej[d.ei];var si=DR.si;DR=null;
+    if(a&&b&&a!==b)fnEdEstructura('mové el ejercicio','editorMover',[si,a.r,b.r]);});
+  $('fn').addEventListener('dragend',function(){DR=null;document.querySelectorAll('tr.esob,tr.earr').forEach(function(x){x.classList.remove('esob');x.classList.remove('earr')});});
+})();
 // ===================== v15: 📚 PLANES ANTERIORES (contexto para armar el plan nuevo) =====================
 var FNANT=null,FNANTV=ls('fnAntV')||'res';
 function fnNorm(t){return sinTilde(String(t||'')).replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
