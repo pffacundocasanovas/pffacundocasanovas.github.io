@@ -253,6 +253,7 @@ body.conTnav .app{height:calc(100% - 102px)}
 .fant{background:#fff;color:#1F2D3D;border-radius:14px;overflow:hidden;margin-top:12px}
 .fext{margin:12px 0}.fxh{border-collapse:collapse;font-size:12.5px;font-family:Arial,Helvetica,sans-serif;table-layout:fixed}.fxh td{border:1px solid #E3E8ED;padding:4px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}.fxh tr.fxv td{height:8px;border:0;padding:0}
 .edg{cursor:grab;color:#7A8794;padding:0 4px 0 0;font-size:15px;user-select:none}.edg:active{cursor:grabbing}tr.earr{opacity:.45}tr.esob td{box-shadow:inset 0 3px 0 #19a9d8}
+.rmb{font-size:11.5px;color:#5F6B76;white-space:nowrap}.rmb select{font:inherit;font-size:12px;padding:1px 2px;border:1px solid #C9D6DF;border-radius:6px}
 .ead{padding:0 5px!important;margin:0 4px 0 0!important;font-weight:700}
 .fmes{display:inline-flex;gap:6px;align-items:center}.fmes b{font-size:15px;min-width:120px;text-align:center}
 .fcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}.fcard,.fbox{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -904,7 +905,7 @@ function fnEdFila(s,si,e,ei,hayNota,Q,cls){var W=s.semanas,ch=function(c){return
   var cc=s.exCol>1?ch(s.exCol-1):null,cv=cc?cc.val:e.cod;
   var h='<tr class="ed">'+(s.exCol>1?'<td class="c0 st'+(cc?' chg':'')+'" contenteditable="true" spellcheck="false" title="Código: cambialo para armar o separar superseries (A1/A2 → B1)" data-r="'+e.r+'" data-c="'+(s.exCol-1)+'" data-o="'+esc(e.cod)+'">'+esc(cv)+'</td>':'<td class="c0 st">'+esc(e.cod)+'</td>')+'<td class="c1 st'+(ce?' chg':'')+'" title="'+esc(nom+fnHistTip(nom))+'"><span class="edg" draggable="true" data-edrag="'+si+'|'+ei+'" title="Mantené apretado y arrastrá para moverlo a otra fila (los códigos se reasignan solos)">⠿</span><button class="eb ead" data-ead="'+si+'|'+ei+'" title="Agregar un ejercicio arriba o abajo de este">＋</button><span class="enm">'+esc(nom)+'</span><button class="eb" data-epk="'+si+'|'+ei+'|ej" title="Cambiar el ejercicio">🔁</button><button class="eb" data-epk="'+si+'|'+ei+'|met" title="Aplicar un método o paquete">🧩</button><button class="eb" data-emn="'+si+'|'+ei+'" title="Agregar, quitar o copiar semanas">⋯</button></td>'
    +'<td class="cf st">'+(s.filmCol?'<button class="efl'+(fk?' chg':'')+'" data-efl="'+si+'|'+ei+'" title="Pedirle que se filme">'+(fv?'📷':'·')+'</button>':'')+'</td>';
-  h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false"'+(/^Foco/i.test(x.h)?' data-foco="1"':'')+' data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
+  h+=W.map(function(w,wi){return w.map(function(x,xi){var o=(e.v[wi]||[])[xi];o=o==null?'':String(o);var c=ch(x.c),v=c?c.val:o;return '<td contenteditable="true" spellcheck="false"'+(/^Foco/i.test(x.h)?' data-foco="1"':/^RIR/i.test(x.h)?' data-k="rir"':/^Rep/i.test(x.h)?' data-k="rep"':'')+' data-r="'+e.r+'" data-c="'+x.c+'" data-o="'+esc(o)+'" class="'+cls(wi,xi,x.h)+(c?' chg':'')+'">'+esc(v)+'</td>'}).join('')}).join('');
   if(hayNota){if(Q.notaCol){var o2=e.nota==null?'':String(e.nota),c2=ch(Q.notaCol);h+='<td class="cn'+(c2?' chg':'')+'" contenteditable="true" spellcheck="false" data-t="nota" data-r="'+e.r+'" data-c="'+Q.notaCol+'" data-o="'+esc(o2)+'">'+esc(c2?c2.val:o2)+'</td>';}else h+='<td class="cn"></td>';}
   return h+'</tr>';}
 function fnAutoEd(){if(!FNAUTO||!FN||FNEDIT)return;var A=fnPlanAct();if(!A.Q||!A.Q.sesiones)return;FNAUTO='';fnEdEntrar();}
@@ -1121,6 +1122,14 @@ function fnEdPick(si,ei,tab){var s=fnEdSes(si),e=s.ej[ei];
 }
 // --- eventos de la tabla en modo edición
 $('fn').addEventListener('input',function(e){var td=e.target.closest('td[data-r]');if(td)fnEdCel(td);});
+$('fn').addEventListener('keydown',function(e){var td=e.target.closest&&e.target.closest('td[data-k]');if(!td||e.ctrlKey||e.metaKey||e.altKey)return;
+  // v23: en Rep y RIR, espacio / punto / coma / + del teclado numérico escriben el guion; en RIR, el guion entre dígitos se pone solo (32 → 3-2)
+  var t=td.textContent.replace(/\u00a0/g,' '),sel=window.getSelection(),fin=false;
+  try{if(sel.rangeCount&&sel.isCollapsed&&td.contains(sel.focusNode)){var rg=document.createRange();rg.selectNodeContents(td);rg.setStart(sel.focusNode,sel.focusOffset);fin=rg.toString().length===0;}}catch(x){}
+  if(e.key===' '||e.key==='.'||e.key===','||e.key==='+'||e.code==='NumpadDecimal'||e.code==='NumpadAdd'){if(/^[\d-]*\d$/.test(t)&&fin){e.preventDefault();document.execCommand('insertText',false,'-');}return;}
+  if(td.dataset.k==='rir'&&FNAUTORIR&&/^\d$/.test(e.key)&&fin&&/^[\d-]*\d$/.test(t)){e.preventDefault();document.execCommand('insertText',false,'-'+e.key);}
+},true);
+var FNAUTORIR=ls('autoRir')!=='0';
 $('fn').addEventListener('keydown',function(e){var td=e.target.closest('td[data-r]');if(!td)return;
   if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){if(e.key==='Enter'&&e.shiftKey)return;e.preventDefault();var tr=td.parentElement,idx=[].indexOf.call(tr.children,td),dir=e.key==='ArrowUp'?'previousElementSibling':'nextElementSibling',x=tr[dir];
     while(x){var c=x.children[idx];if(c&&c.dataset&&c.dataset.r){c.focus();var rg=document.createRange();rg.selectNodeContents(c);var sl=getSelection();sl.removeAllRanges();sl.addRange(rg);return;}x=x[dir];}}
@@ -1242,10 +1251,11 @@ function fnRmNorm(t){return String(t||'').toLowerCase().normalize('NFD').replace
 function fnRmFam(t){t=String(t||'').toLowerCase();if(/rumano|rdl|unipodal|una pierna|unilateral/.test(t))return '';if(/peso muerto|deadlift|trap|hexag/.test(t))return 'Peso muerto';if(/hip thrust|empuje de cadera/.test(t))return 'Hip thrust';if(/sentadilla|squat/.test(t)&&!/b[uú]lgara|split/.test(t))return 'Sentadilla';if(/banc|bench/.test(t)&&!/inclinad/.test(t))return 'Press banca';return '';}
 function fnRmPrev(P,e){P=P||{};var L=P[fnRmNorm(e)];if(L&&L.length)return L;var f=fnRmFam(e),b=null;if(!f)return null;Object.keys(P).forEach(function(k){var x=P[k];if(x.length&&x[0].fam===f&&(!b||x[0].t>b[0].t))b=x;});return b;}
 function fnKgT(v){return String(Math.round(v*2)/2).replace('.',',');}
+function fnBases(b){var v=parseFloat(String(b).replace(',','.'))||100,L=[100,97.5,95,92.5,90,87.5,85,82.5,80];if(L.indexOf(v)<0)L.push(v);L.sort(function(a,c){return c-a});return L.map(function(x){return '<option value="'+x+'"'+(x===v?' selected':'')+'>'+String(x).replace('.',',')+'%</option>'}).join('');}
 function fnRmTabla(T,P,tit){if(!T)return '';var ps=T.pct.map(function(p,j){return {p:p,j:j};}).filter(function(x){return [100,95,90,85,80,75,70,65,60].some(function(q){return Math.abs(q-x.p)<0.01;})||x.p%5===0;});
   var h='<div class="frmt"><b>'+esc(tit)+'</b> · '+esc(T.titulo)+'</div><div class="fant-sc"><table class="frs frm2"><thead><tr><th>Ejercicio</th><th>RM en este plan</th><th>Última RM conocida</th>'+ps.map(function(x){return '<th>'+String(x.p).replace('.',',')+'%</th>';}).join('')+'</tr></thead><tbody>';
   T.cols.forEach(function(c){var L=fnRmPrev(P,c.n),a=L&&L[0],rm=c.rm||c.kg[T.pct.indexOf(100)]||'',vacio=!/\d/.test(rm);
-    h+='<tr><td><b>'+esc(c.n)+'</b></td><td>'+(vacio?'<span class="tg2 w">⚠ vacía</span>':'<b>'+esc(rm)+' kg</b>'+(c.base&&!/^100/.test(c.base)?' <small>base '+esc(c.base)+'</small>':''))+'</td>'
+    h+='<tr><td><b>'+esc(c.n)+'</b></td><td>'+(vacio?'<span class="tg2 w">⚠ vacía</span>':'<b>'+esc(rm)+' kg</b>')+(c.base!==''&&T.id?' <label class="rmb">base <select data-rmbase="'+esc(T.id)+'|'+esc(c.n)+'" title="Sobre qué % de la RM se calculan los kilos de este ejercicio">'+fnBases(c.base)+'</select></label>':'')+'</td>'
       +'<td>'+(a?'<b>'+fnKgT(a.rm)+' kg</b> <small>'+esc(a.f)+(a.src?' · '+esc(a.src):'')+(L.length>1?' · antes '+L.slice(1,3).map(function(x){return fnKgT(x.rm)+' ('+esc(String(x.f).slice(0,5))+')';}).join(', '):'')+'</small>':'<span class="fnmu">—</span>')+'</td>'
       +ps.map(function(x){return '<td>'+esc(c.kg[x.j]||'')+'</td>';}).join('')+'</tr>';});
   return h+'</tbody></table></div>';}
@@ -1265,6 +1275,9 @@ function fnRmHtml(){var n=FNN,ab=ls('fnRmOpen')==='1',D=FNRM&&FNRM.n===n&&FNRM.d
   var falta=D.vig&&D.vig.cols.some(function(c){var rm=c.rm||c.kg[D.vig.pct.indexOf(100)]||'';return !/\d/.test(rm)&&fnRmPrev(D.prev,c.n);});
   if(falta)h+='<p class="frmn">⚠ El plan nuevo tiene RM vacías y ya tengo su última RM. Tocá <b>🧮 Recalcular o ajustar</b>: viene con "pasar al plan" marcado, así la llevás tal cual o con un ajuste en %.</p>';
   return h+'</section>';}
+$('fn').addEventListener('change',function(e){var s=e.target.closest&&e.target.closest('[data-rmbase]');if(!s)return;var q=s.dataset.rmbase.split('|'),id=q[0],ej=q.slice(1).join('|'),n=FNN;s.disabled=true;
+  panelRpc('panelRMBase',[n,id,ej,s.value]).then(function(T){if(FNRM&&FNRM.d){if(FNRM.d.vig&&FNRM.d.vig.id===id)FNRM.d.vig=T;else if(FNRM.d.cur&&FNRM.d.cur.id===id)FNRM.d.cur=T;}aviso('✅ '+ej+': ahora los kilos se calculan sobre el '+String(s.value).replace('.',',')+'% de la RM.');
+    if(fnNch())fnPintar();else{FNSEGUIR=!!FNEDIT;fnCargar(n,true);}}).catch(function(z){aviso(z.message);s.disabled=false;});},true);
 $('fn').addEventListener('click',function(e){var t=e.target.closest('[data-rmpl]');if(!t)return;e.stopPropagation();ls('fnRmOpen',ls('fnRmOpen')==='1'?'0':'1');fnPintar();},true);
 
 // ===== v17: acondicionamiento y velocidad del plan que estás mirando (las hojas tal cual, solo para mirar)
