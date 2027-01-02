@@ -190,8 +190,8 @@ button.cob{font:inherit;font-weight:700;font-size:13.5px;color:#2A7F75;backgroun
 .fst tr.tx td{background:#F4F7F9;text-align:left;font-style:italic;color:#516170}
 .fst tbody tr:hover td{filter:brightness(.96)}
 
-.tnav{height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--ln);background:#052133}
-.nav2{display:flex;gap:6px;margin:0;flex:1;min-width:0;overflow-x:auto}.nav2 button{padding:7px 11px;font-size:12.5px;flex:none}
+.tnav{height:56px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--ln);background:#052133}
+.nav2{display:flex;gap:6px;margin:0;flex:1;min-width:0;overflow-x:auto}.nav2 button{padding:9px 14px;font-size:14px;flex:none}.nav2 button.arr{opacity:.45}.nav2 button.sob{box-shadow:-3px 0 0 var(--cy)}
 .tsel{position:relative;display:flex;align-items:center;gap:4px}.tsel input{font:inherit;font-size:13.5px;color:var(--ink);background:var(--nv2);border:1px solid var(--ln);border-radius:10px;padding:7px 10px;width:230px}
 .tsel>button,.tlat{font:inherit;font-weight:800;color:var(--ink);background:var(--nv2);border:1px solid var(--ln);border-radius:9px;height:34px;min-width:30px;cursor:pointer}
 .tlat{font-size:12px;font-weight:700;padding:0 10px;white-space:nowrap}
@@ -292,9 +292,9 @@ body.conTnav .app{height:calc(100% - 102px)}
     <span class="sp"></span>
     <button id="cerrar" hidden>✕ Cerrar</button><button id="recargar">↻</button><button id="salir">Salir</button>
   </div>
-  <div class="tnav" id="tnav" hidden><div class="nav nav2"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="fin">💰 Finanzas</button><button data-v="menu">☰ Menú</button></div><div class="tsel"><button id="tPrev" title="Alumno anterior">‹</button><input id="tq" type="search" placeholder="🔎 Alumno…" autocomplete="off"><button id="tNext" title="Alumno siguiente">›</button><div class="tdrop" id="tl" hidden></div></div><button id="tLat" class="tlat" title="Ver el menú y los alumnos en una barra a la izquierda">⇥ Barra lateral</button></div>
+  <div class="tnav" id="tnav" hidden><div class="nav nav2"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini" title="El Panel Central de Google Sheets (pestaña INICIO)">📊 Sheets</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="fin">💰 Finanzas</button><button data-v="menu">☰ Menú</button></div><div class="tsel"><button id="tPrev" title="Alumno anterior">‹</button><input id="tq" type="search" placeholder="🔎 Alumno…" autocomplete="off"><button id="tNext" title="Alumno siguiente">›</button><div class="tdrop" id="tl" hidden></div></div><button id="tLat" class="tlat" title="Ver el menú y los alumnos en una barra a la izquierda">⇥ Barra lateral</button></div>
   <div class="app" id="app">
-    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini">📋 Tabla</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="fin">💰 Finanzas</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos <span id="verLado" style="float:right;text-transform:none;letter-spacing:0;font-weight:600;opacity:.7"></span></div><div class="lista" id="lista"></div></div>
+    <div class="lado"><input id="q" type="search" placeholder="Buscar alumno"><nav class="nav"><button data-v="fa">🏠 Inicio</button><button data-v="sem">🗓 Mi semana</button><button data-v="ren">🔁 Renovar</button><button data-v="sol">📝 Solicitudes</button><button data-v="ini" title="El Panel Central de Google Sheets (pestaña INICIO)">📊 Sheets</button><button data-v="pls">🧱 Plantillas</button><button data-v="ejs">🏋️ Ejercicios</button><button data-v="fin">💰 Finanzas</button><button data-v="menu">☰ Menú</button></nav><span hidden><button id="bApp"></button><button id="bIni"></button><button id="bMenu"></button></span><div class="lt">Alumnos <span id="verLado" style="float:right;text-transform:none;letter-spacing:0;font-weight:600;opacity:.7"></span></div><div class="lista" id="lista"></div></div>
     <div class="cuerpo">
       <div class="vacio" id="vacio"><b>Elegí un alumno</b>Se abre su ficha (datos, pago, plan nuevo, RM, semanas…) y desde ahí, o con 📋 Plan en grande, editás el plan.<br>Todo lo demás del Panel está en ☰ Menú del Panel.</div>
       <iframe id="fr" hidden title="Ficha y plan del alumno"></iframe><div id="fn" hidden></div><div id="pv" hidden><div class="pvh"><span id="pvSel"></span><span style="flex:1"></span><button id="pvAnc" title="Ocultar o mostrar la ficha">⇤ Ancho</button><a id="pvAbr" target="_blank" rel="noopener">↗ Abrir en Sheets</a></div><iframe id="fpv" title="Plan del alumno (solo para mirar)"></iframe></div>
@@ -364,9 +364,9 @@ function cambiarVista(v){if(vista===v&&$('fa').hidden||!actual)return;if(cambios
 $('tFicha').onclick=function(){cambiarVista('lateral')};
 // v6: ver el plan del alumno como lo ve él en la app (semanas, sesiones, lo que cargó, wellness, notas, historial, indicaciones, progreso)
 function cargarAppSilencio(cb){if(APP_OK){cb();return;}try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
-  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){cb()};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;}).catch(function(e){listo();aviso('No pude abrir la app: '+e.message)});}
+  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){appEnganchar();cb()};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;}).catch(function(e){listo();aviso('No pude abrir la app: '+e.message)});}
 function verAlumno(){if(!actual)return;if(cambios()){aviso('Guardá o descartá los cambios antes de cambiar de vista.');return;}
-  var n=actual;$('tFicha').classList.remove('on');$('tGrande').classList.remove('on');$('tVer').classList.add('on');
+  var n=actual;$('tFicha').classList.remove('on');$('tGrande').classList.remove('on');$('tVer').classList.add('on');APPN=n;
   cargando('Abriendo el plan de '+n+' como lo ve en la app…');
   cargarAppSilencio(function(){var t0=Date.now();(function intento(){var w=$('fa').contentWindow,ok=0;
     try{var D=w.document,lis=D.getElementById('lista'),bus=D.getElementById('bus');
@@ -451,6 +451,26 @@ $('ini').addEventListener('click',function(e){
 });
 $('bIni').onclick=function(){abrirIni(false)};
 
+
+// v20: la barra de arriba se puede reordenar (mantené apretado un botón y arrastralo); el orden queda guardado en este dispositivo
+function navOrden(){var o=[];try{o=JSON.parse(ls('navOrden')||'[]')}catch(e){}if(!o.length)return;
+  document.querySelectorAll('.nav').forEach(function(nv){o.forEach(function(v){var b=nv.querySelector(':scope>button[data-v="'+v+'"]');if(b)nv.appendChild(b);});
+    [].slice.call(nv.querySelectorAll(':scope>button[data-v]')).forEach(function(b){if(o.indexOf(b.dataset.v)<0)nv.appendChild(b);});});}
+(function(){var nv=document.querySelector('#tnav .nav2'),arr=null;if(!nv)return;
+  [].slice.call(nv.querySelectorAll(':scope>button[data-v]')).forEach(function(b){b.draggable=true;if(!b.title)b.title='Mantené apretado y arrastrá para cambiarlo de lugar';});
+  nv.addEventListener('dragstart',function(e){var b=e.target.closest('button[data-v]');if(!b)return;arr=b;b.classList.add('arr');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',b.dataset.v);}catch(x){}});
+  nv.addEventListener('dragover',function(e){if(!arr)return;e.preventDefault();var b=e.target.closest('button[data-v]');nv.querySelectorAll('.sob').forEach(function(x){x.classList.remove('sob')});if(b&&b!==arr)b.classList.add('sob');});
+  nv.addEventListener('drop',function(e){if(!arr)return;e.preventDefault();var b=e.target.closest('button[data-v]');if(b&&b!==arr){var r=b.getBoundingClientRect();nv.insertBefore(arr,e.clientX>r.left+r.width/2?b.nextSibling:b);}
+    var o=[].slice.call(nv.querySelectorAll(':scope>button[data-v]')).map(function(x){return x.dataset.v});ls('navOrden',JSON.stringify(o));navOrden();});
+  nv.addEventListener('dragend',function(){if(arr)arr.classList.remove('arr');arr=null;nv.querySelectorAll('.sob').forEach(function(x){x.classList.remove('sob')});});
+  navOrden();})();
+// v20: desde "Como lo ve el alumno" (o el Inicio), un botón para ir a su ficha y plan
+var APPN='';
+window.panelFichaDe=function(){if(!APPN){aviso('No sé de qué alumno es esta vista. Elegilo arriba, en 🔎 Alumno…');return;}tElegir(APPN);};
+function appEnganchar(){try{var D=$('fa').contentDocument;if(!D||D.__fp)return;D.__fp=1;
+  D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ver]');if(!b)return;var ar=b.closest('article'),h3=ar&&ar.querySelector('h3');if(h3)APPN=h3.textContent.trim();},true);
+  var w=D.querySelector('#cbar .wrap');if(w&&!D.getElementById('pfich')){var x=D.createElement('button');x.id='pfich';x.textContent='📇 Ficha y plan';x.title='Ver a este alumno en tu ficha del panel';x.style.cssText='background:#19a9d8;color:#031926;border-color:#19a9d8';x.onclick=function(){window.panelFichaDe();};w.insertBefore(x,w.children[1]||null);}
+  var v=D.getElementById('volver');if(v)v.addEventListener('click',function(){APPN='';});}catch(e){}}
 // ---- v4: 🏠 Inicio = el mismo panel del entrenador de la app (filtros, orden, novedades, Hoy, alta, aviso a todos)
 var APP_OK=false;
 // En la compu el panel de la app usa todo el ancho: Hoy y alumnos en columnas, filtros sin barra de desplazamiento
@@ -464,7 +484,7 @@ function abrirApp(rehacer){
   if(APP_OK&&!rehacer){try{var w=$('fa').contentWindow,v=w.document.getElementById('volver');if(v&&w.document.getElementById('vlista').hidden)v.click();}catch(e){}return;}
   try{localStorage.setItem('pin_'+AUTH.e,AUTH.p)}catch(e){}
   $('carga').textContent='Cargando tu panel…';$('carga').hidden=false;
-  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;})
+  panelRpc('panelApp',[]).then(function(h){var f=$('fa');f.onload=function(){appEnganchar();$('carga').hidden=true;$('carga').textContent='Cargando…';};f.srcdoc=conShim(h).replace(/<\/head>/i,ANCHO+'</head>');APP_OK=true;})
   .catch(function(e){$('carga').hidden=true;$('carga').textContent='Cargando…';aviso('No pude abrir el panel: '+e.message);abrirIni(false);});
 }
 $('bApp').onclick=function(){abrirApp(false)};
